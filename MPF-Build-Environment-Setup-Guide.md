@@ -1,5 +1,4 @@
-> **NOTICE:** This software (or technical data) was produced for the U.S. Government under contract, and is subject to the Rights in Data-General Clause 52.227-14, Alt. IV (DEC 2007).
-Copyright 2016 The MITRE Corporation. All Rights Reserved.
+> **NOTICE:** This software (or technical data) was produced for the U.S. Government under contract, and is subject to the Rights in Data-General Clause 52.227-14, Alt. IV (DEC 2007). Copyright 2016 The MITRE Corporation. All Rights Reserved.
 
 > This technology and related information contain technical data and other information whose transfer may be restricted by United States export control laws and regulations, including, but not limited to, the International Traffic in Arms Regulations (“ITAR”) and Export Administration Regulations (“EAR”). The document may not be transferred by any means to any foreign or non-U.S. person, country, or entity without the appropriate authority. Violations of United States export laws and regulations are subject to severe penalties.
 
@@ -654,21 +653,21 @@ daemonize yes
 - Open the file `/opt/apache-tomcat/conf/server.xml` in a text editor.
 - Below the commented out section on lines 87 through 90, add the following lines:
 
-  ```
+```
   <Connector SSLEnabled="true" acceptCount="100" clientAuth="false"
 	disableUploadTimeout="true" enableLookups="false" maxThreads="25"
 	port="8443" keystoreFile="/home/mpf/.keystore" keystorePass="mpf123"
 	protocol="org.apache.coyote.http11.Http11NioProtocol" scheme="https"
 	secure="true" sslProtocol="TLS" />
-  ```
+```
 
 - Save and close the file.
 - Create the file `/opt/apache-tomcat/bin/setenv.sh` and open it in a text editor.
 - Add the following line:
 
-  ```
+```
   export CATALINA_OPTS="-server -Xms256m -XX:PermSize=512m -XX:MaxPermSize=512m -Djgroups.tcp.port=7800 -Djava.library.path=$LD_LIBRARY_PATH -Djgroups.tcpping.initial_hosts='$ALL_MPF_NODES' -Dtransport.guarantee='CONFIDENTIAL' -Dweb.rest.protocol='https'"
-  ```
+```
 
 - Save and close the file.
 
@@ -681,21 +680,21 @@ The MPF can also be run using HTTP instead of HTTPS.
 - Open the file `/opt/apache-tomcat/conf/server.xml` in a text editor.
 - Below the commented out section on lines 87 through 90, remove the following lines if they exist:
 
-  ```
+```
   <Connector SSLEnabled="true" acceptCount="100" clientAuth="false"
 	disableUploadTimeout="true" enableLookups="false" maxThreads="25"
 	port="8443" keystoreFile="/home/mpf/.keystore" keystorePass="mpf123"
 	protocol="org.apache.coyote.http11.Http11NioProtocol" scheme="https"
 	secure="true" sslProtocol="TLS" />
-  ```
+```
 
 - Save and close the file.
 - Create the file `/opt/apache-tomcat/bin/setenv.sh` and open it in a text editor.
 - Add the following line:
 
-  ```
+```
   export CATALINA_OPTS="-server -Xms256m -XX:PermSize=512m -XX:MaxPermSize=512m -Djgroups.tcp.port=7800 -Djava.library.path=$LD_LIBRARY_PATH -Djgroups.tcpping.initial_hosts='$ALL_MPF_NODES' -Dtransport.guarantee='NONE' -Dweb.rest.protocol='http'"
-  ```
+```
 
 - Save and close the file.
 
@@ -719,7 +718,7 @@ The MPF uses Apache Maven to automate software builds. The `mvn` commands in thi
 
 The MPF packaging script makes use of a directory /mpfdata with the following structure:
 
-  ```
+```
   mpfdata - the top level directory containing the structure and non-source code artifacts to be packaged for distribution.
   ├── ansible
   │   └── install
@@ -733,7 +732,7 @@ The MPF packaging script makes use of a directory /mpfdata with the following st
   │           │   └── mpf-deps - RPM packages needed by the MPF.
   │           └── tars - Binary packages in tar archives needed by the MPF.
   └── releases - Contains the release package(s) that will be built.
-  ```
+```
 
 Create the build environment structure:
 - `sudo mkdir -p /mpfdata/ansible/install/repo/rpms/management`
@@ -791,10 +790,10 @@ Run these commands to build the MPF and run the integration tests:
 - Open the file `/etc/ansible/hosts` in a text editor. `sudo` is required to edit this file.
 - If they do not already exist, add these two lines above `# Ex 1: Ungrouped hosts, specify before any group headers.` (line 11):
 
-  ```
+```
   [mpf-child]
   localhost.localdomain
-  ```
+```
 
 - Save and close the file.
 - `mvn clean install -DskipTests -Dmaven.test.skip=true -DskipITs -Dmaven.tomcat.skip=true -DcppComponents=<cppComponents>`
@@ -818,10 +817,10 @@ Run these commands to build the MPF and launch the web application:
 - Open the file `/etc/ansible/hosts` in a text editor. `sudo` is required to edit this file.
 - If they do not already exist, add these two lines above `# Ex 1: Ungrouped hosts, specify before any group headers.` (line 11):
 
-  ```
+```
   [mpf-child]
   localhost.localdomain
-  ```
+```
 
 - Save and close the file.
 - `mvn clean install -DskipTests -Dmaven.test.skip=true -DskipITs -Dmaven.tomcat.skip=true -DcppComponents=<cppComponents>`
@@ -1008,9 +1007,9 @@ Alternatively, if adding certificates is not an option or difficulties are encou
 - In a text editor, open the file `/home/mpf/.wgetrc`
 - Add this line:
 
-  ```
+```
   check_certificate=off
-  ```
+```
 
 - Save and close the file.
 - `. /home/mpf/.wgetrc`
@@ -1026,9 +1025,9 @@ Alternatively, if adding certificates is not an option or difficulties are encou
 - In a text editor, open the file `/etc/profile.d/mpf.sh`
 - At the bottom of the file, add this line:
 
-  ```
+```
   export MAVEN_OPTS="-Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -Dmaven.wagon.http.ssl.ignore.validity.dates=true"
-  ```
+```
 
 - Save and close the file.
 - `. /etc/profile.d/mpf.sh`
