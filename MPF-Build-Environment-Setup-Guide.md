@@ -1,7 +1,5 @@
 > **NOTICE:** This software (or technical data) was produced for the U.S. Government under contract, and is subject to the Rights in Data-General Clause 52.227-14, Alt. IV (DEC 2007). Copyright 2016 The MITRE Corporation. All Rights Reserved.
 
-> This technology and related information contain technical data and other information whose transfer may be restricted by United States export control laws and regulations, including, but not limited to, the International Traffic in Arms Regulations (“ITAR”) and Export Administration Regulations (“EAR”). The document may not be transferred by any means to any foreign or non-U.S. person, country, or entity without the appropriate authority. Violations of United States export laws and regulations are subject to severe penalties.
-
 # General Information
 
 The Media Processing Framework (MPF) software is distributed to interested parties as a raw source code package. This is to avoid any potential licensing issues that may arise from distributing a pre-compiled executable that is linked to dependencies that are licensed under a copyleft license or have patent restrictions. Generally, it is acceptable build and execute software with these dependencies for non-commercial in-house use.
