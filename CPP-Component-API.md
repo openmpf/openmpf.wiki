@@ -101,7 +101,7 @@ Returns the value of the private `run_directory` data member which contains the 
 * Parameters: none
 * Returns: (string) Full path of the directory in which the component was installed
 * Example:
-```
+```C++
 string run_dir = GetRunDirectory();
 ```
 ### SetRunDirectory
@@ -304,10 +304,79 @@ namespace MPF {
 } // namespace MPF
 ```
 
-The detection components process one job at a time, and a job is passed to the Component Logic from the Component Executable through a call to the appropriate GetDetections() member function, depending on the input data type of the request. Each job is given a name, which is supplied to the component in the job_name field in the MPF*Job structure passed to the GetDetections() function. This value may be used, for example, for logging purposes. 
+The detection components process one job at a time, and a job is passed to the Component Logic from the Component Executable through a call to the appropriate GetDetections() member function, depending on the input data type of the request. 
+
+###MPFJob
+
+Structure containing data used for detection of objects. 
+
+*Constructor:
+```
+MPFJob(const string &job_name, const string &data_uri,
+        const Properties &job_properties, const Properties media_properties)
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  job_name | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
+| data_uri  | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
+| job_properties  | const Properties  | Contains a map of <`string`,`string`> which represents the property name and the the property value.   |
+| media_properties  | const Properties  | Contains a map of metadata about the media associated with the job.   |
+
+
+####MPFImageJob
+Extends MPFJob
+
+Structure containing data used for detection of objects in image files. 
+
+*Constructor:
+```
+ MPFImageJob(const string &job_name, const string &data_uri,
+        const Properties &job_properties, const Properties &media_properties)
+```
+*Members: N/A
+
+####MPFVideoJob
+Extends MPFJob
+
+Structure containing data used for detection of objects in video files. 
+
+*Constructor:
+```
+MPFVideoJob(const string &job_name, const string &data_uri,
+        int start_frame, int stop_frame, const Properties &job_properties,
+        const Properties &media_properties)`
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  start_frame | const int  | Indicates the first frame number of the video that should be processed to look for detections.  |
+| stop_frame  | const int  | Indicates the last frame number of the video that should be processed to look for detections. |
+Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0. 
+
+####MPFAudioJob
+Extends MPFJob
+
+Structure containing data used for detection of objects in video files. 
+
+*Constructor:
+
+```
+MPFAudioJob(const string &job_name, const string &data_uri,
+        int start_time, int stop_time, const Properties &job_properties,
+        const Properties &media_properties)
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  start_time | const int  | Indicates the time (in milliseconds) indicating the beginning of the segment of the audio file that should be processed to look for detections. Time starts at 0ms.   |
+| stop_time  | const int  | Indicates the time (in milliseconds) indicating the end of the segment of the audio file that should be processed to look for detections. Time starts at 0ms. |
 
 ###Job and Media Properties
-In addition, each job is provided a job_properties map, which contains a `string` representing the property name and the a `string` representing the property value. These names correspond to the property names specified in the component registration file described in "Installing and Registering a Component"<TODO>. The values are determined when the user creates the job’s pipeline through the WFM.
+The job_properties map contains a`string` representing the property name and the a `string` representing the property value. These names correspond to the property names specified in the component registration file described in "Installing and Registering a Component"<TODO>. The values are determined when the user creates the job’s pipeline through the WFM.
 
 Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value.
 
@@ -350,8 +419,6 @@ MPFDetectionError HelloWorld::GetDetections(const MPFAudioJob &job, vector<MPFAu
 }
 ```
 
-
-
 ### GetDetections(MPFImageJob …)
 
 Used to detect objects in image files. The MPFImageJob structure contains the data_uri specifying the location of the image file.
@@ -378,7 +445,7 @@ MPFDetectionError GetDetections(const MPFImageJob &job, vector<MPFImageLocation>
 
 Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Future capabilities may allow for segmentation of audio files. See Section 2.3.2.1 for descriptions of job_properties and job_name.
 
-The WFM supplies a start_time and stop_time to indicate the segment of the audio file that should be processed to look for detections. Times start from millisecond 0, representing the beginning of the audio file. The component must look for detections across the entire time segment. The GetDetections(MPFAudioJob …) function must populate a vector of MPFAudioTrack structures, one for each track found in the audio file. The start and stop times in the MPFAudioTrack structure are the first and last times in which the object was detected, inclusive. MPFAudioTracks also have a confidence field and detection_properties map. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For example, a speech detection component may add an entry to the map where the key is TRANSCRIPTION and the value is a string representing the text found in the audio segment. For best practice, keys should be in all caps.
+The component must look for detections across the entire time segment. The GetDetections(MPFAudioJob …) function must populate a vector of MPFAudioTrack structures, one for each track found in the audio file. The start and stop times in the MPFAudioTrack structure are the first and last times in which the object was detected, inclusive. MPFAudioTracks also have a confidence field and detection_properties map. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For example, a speech detection component may add an entry to the map where the key is TRANSCRIPTION and the value is a string representing the text found in the audio segment. For best practice, keys should be in all caps.
 
 * Function Definition:
 `MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)`
@@ -420,7 +487,7 @@ Every detection component must include the following macros in its implementatio
 `MPF_COMPONENT_DELETER();`
 
 The creator macro takes the `TYPENAME` of the detection component (for example, “HelloWorldComponent”). This macro creates the factory function that the Component Executable will call in order to instantiate the detection component. The creation function is called once to obtain an instance of the component after the Component Executable has loaded the library that contains the Component Logic into memory. The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file. They are defined as follows in the MPF Component Base Class header file:
-```
+```C++
 #define MPF_COMPONENT_CREATOR(name) \
  extern "C" MPFComponent *component_creator() { \
    return new (name); \
