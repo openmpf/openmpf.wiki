@@ -55,13 +55,20 @@ Finally, the base component class contains a private run_directory data member t
 ## C++ Detection Component Overview
 The diagram in Figure 4 is similar to that shown in Figure 3 but provides additional example detection components and their respective class hierarchies (see Appendix A for a more detailed diagram).
 
-The MPFDetectionComponent class defines three primary functions for the current data types the MPF supports: 
+The MPFDetectionComponent class defines three primary functions: 
 
 * GetDetections(MPFVideoJob &job, vector<MPFVideoTrack> &tracks)
 * GetDetections(MPFAudioJob &job, vector<MPFAudioTrack> &tracks)
 * GetDetections(MPFImageJob &job, vector<MPFImageLocation> &locations)
 
-Every detection component must implement these functions or extend from a Component Adapter which does so. Only one of these functions is invoked at a time; the data type of the detection request message determines which function is called. Each of these functions has two parameters: a structure describing the job to be performed and an empty vector that the component must populate with the detection structures. For VIDEO data the vector contains MPFVideoTracks, for AUDIO data the vector contains MPFAudioTracks, and for IMAGE data the vector contains MPFImageLocations. An MPFImageLocation is essentially a bounding box drawn around part of an image.
+Every detection component must implement these functions or extend from a Component Adapter which does so. Only one of these functions is invoked at a time and  the data type of the detection request message determines which function is called.
+
+Each of these functions has two parameters: a structure describing the job to be performed and an empty vector that the component must populate with the detection result structures. 
+
+<MOVE>
+For VIDEO data the vector contains MPFVideoTracks, for AUDIO data the vector contains MPFAudioTracks, and for IMAGE data the vector contains MPFImageLocations. An MPFImageLocation is essentially a bounding box drawn around part of an image.
+</MOVE>
+
 Example: Using Adaptors to Provide Simple Image and Video Handling
 
 An MPFVideoTrack consists of a frame_locations map which associates frame numbers with MPFImageLocations. A simple detector that operates on videos may simply go through the video frame-by-frame, extract each frame’s data, and perform detections on that data as though it were processing a new unrelated image each time. As each frame is processed, one or more MPFImageLocations are generated.
@@ -78,7 +85,7 @@ For convenience, the MPF Component API provides the MPFImageReader and MPFVideoC
 ## C++ Detection Base Component Header
 The MPFDetectionComponent class is an abstract base class from which all detection components must be derived. The MPFImageLocation, MPFVideoTrack, and MPFAudioTrack types are defined in this class and are used to communicate the location and other information about detections found in the given media. Each detection component must implement all of the GetDetections() functions or extend from an adapter superclass which provides implementations for them. Additionally, each component must implement the GetDetectionType() function, which returns a string describing what the component is designed to detect, such as FACE, MOTION, PERSON, SPEECH, or TEXT.
 
-```
+```C++
 namespace MPF {
   namespace COMPONENT {
 
@@ -231,23 +238,23 @@ namespace MPF {
 ```
 Listing 2:  Detection Base Component Header
 
-The detection components in the system process one job at a time, and a job is passed to the Component Logic from the Component Executable through a call to the appropriate GetDetections() member function, depending on the input data type of the request. Each job is given a name, which is supplied to the component in the job_name field in the MPF*Job structure passed to the GetDetections() function. This value may be used, for example, for logging purposes. 
+The detection components process one job at a time, and a job is passed to the Component Logic from the Component Executable through a call to the appropriate GetDetections() member function, depending on the input data type of the request. Each job is given a name, which is supplied to the component in the job_name field in the MPF*Job structure passed to the GetDetections() function. This value may be used, for example, for logging purposes. 
 
-In addition, each job is given a job_properties map. The first field of each entry contains a string representing the property name, and the second field contains a string representing the property value. These names correspond to the property names specified in the component registration file described in Section 4. The values are determined when the user creates the job’s pipeline through the WFM. Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value.
+In addition, each job is provided a job_properties map. The first field of each entry contains a string representing the property name, and the second field contains a string representing the property value. These names correspond to the property names specified in the component registration file described in Section 4. The values are determined when the user creates the job’s pipeline through the WFM. Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value.
 
 Furthermore, each job is given a media_properties map that contains metadata about the media associated with the job. The number and kind of entries in the map vary depending on the job type: 
 
 MPFVideoJob.media_properties
-•	DURATION : length of video in milliseconds
-•	FPS : frames per second (averaged for variable frame rate video)
+* `DURATION` : length of video in milliseconds
+* `FPS` : frames per second (averaged for variable frame rate video)
 
 MPFImageJob.media_properties
-•	ROTATION : 0, 90, 180, or 270 degrees
-•	HORIZONTAL_FLIP : TRUE if the image is mirrored across the Y-axis; FALSE otherwise
-•	EXIF_ORIENTATION : the standard EXIF orientation tag; a value between 1 and 8
+* `ROTATION` : 0, 90, 180, or 270 degrees
+* `HORIZONTAL_FLIP` : TRUE if the image is mirrored across the Y-axis; FALSE otherwise
+* `EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8
 
 MPFAudioJob.media_properties
-•	DURATION : length of audio file in milliseconds
+* `DURATION` : length of audio file in milliseconds
 
 ## C++ Functions
 
@@ -255,7 +262,8 @@ MPFAudioJob.media_properties
 
 Used to detect objects in a video. Prior to being sent to the component, videos are split into logical "segment" of video data and each segment (containing a range of frames) is assigned to a different job. Components are not guaranteed to receive requests in any order. For example, the first request processed by a component might receive a request for frames 300-399 of a Video A, while the next request may cover frames 900-999 of a Video B.
 
-* Function Definition: `MPFDetectionError GetDetections(const MPFVideoJob &job, vector<MPFVideoTrack> &tracks)`
+* Function Definition:
+`MPFDetectionError GetDetections(const MPFVideoJob &job, vector<MPFVideoTrack> &tracks)`
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
@@ -290,31 +298,34 @@ Used to detect objects in image files. The MPFImageJob structure contains the da
 * Example:
 
 
-
 ### GetDetections(MPFAudioJob …)
+
+Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Future capabilities may allow for segmentation of audio files. See Section 2.3.2.1 for descriptions of job_properties and job_name.
+
+The WFM supplies a start_time and stop_time to indicate the segment of the audio file that should be processed to look for detections. Times start from millisecond 0, representing the beginning of the audio file. The component must look for detections across the entire time segment. The GetDetections(MPFAudioJob …) function must populate a vector of MPFAudioTrack structures, one for each track found in the audio file. The start and stop times in the MPFAudioTrack structure are the first and last times in which the object was detected, inclusive. MPFAudioTracks also have a confidence field and detection_properties map. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For example, a speech detection component may add an entry to the map where the key is TRANSCRIPTION and the value is a string representing the text found in the audio segment. For best practice, keys should be in all caps.
+
 * Function Definition:
+`MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)`
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
 |---|---|---|
-|   |   |   |
-|   |   |   |
+| job  | const MPFAudioJob &  |   |
+| tracks  | vector<MPFAudioTrack>  |   |
 |   |   |   |
 
-* Returns:
+* Returns: `MPFDetectionError`
 * Example:
 
-The GetDetections(MPFAudioJob …) function is used for jobs to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Future capabilities may allow for segmentation of audio files. See Section 2.3.2.1 for descriptions of job_properties and job_name.
 
-The WFM supplies a start_time and stop_time to indicate the segment of the audio file that should be processed to look for detections. Times start from millisecond 0, representing the beginning of the audio file. The component must look for detections across the entire time segment. The GetDetections(MPFAudioJob …) function must populate a vector of MPFAudioTrack structures, one for each track found in the audio file. The start and stop times in the MPFAudioTrack structure are the first and last times in which the object was detected, inclusive. MPFAudioTracks also have a confidence field and detection_properties map. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For example, a speech detection component may add an entry to the map where the key is TRANSCRIPTION and the value is a string representing the text found in the audio segment. For best practice, keys should be in all caps.
-1.3.3	C++ Detection Component Factory Functions
+## C++ Detection Component Factory Functions
 Every detection component must include the following macros in its implementation:
 
-MPF_COMPONENT_CREATOR(TYPENAME);
-MPF_COMPONENT_DELETER();
+`MPF_COMPONENT_CREATOR(TYPENAME);`
+`MPF_COMPONENT_DELETER();`
 
-The creator macro takes the TYPENAME of the detection component (for example, “HelloWorldComponent”). This macro creates the factory function that the Component Executable will call in order to instantiate the detection component. The creation function is called once to obtain an instance of the component after the Component Executable has loaded the library that contains the Component Logic into memory. The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file. They are defined as follows in the MPF Component Base Class header file:
-
+The creator macro takes the `TYPENAME` of the detection component (for example, “HelloWorldComponent”). This macro creates the factory function that the Component Executable will call in order to instantiate the detection component. The creation function is called once to obtain an instance of the component after the Component Executable has loaded the library that contains the Component Logic into memory. The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file. They are defined as follows in the MPF Component Base Class header file:
+```
 #define MPF_COMPONENT_CREATOR(name) \
  extern "C" MPFComponent *component_creator() { \
    return new (name); \
@@ -324,6 +335,7 @@ The creator macro takes the TYPENAME of the detection component (for example, �
  extern "C" MPFComponent *component_deleter(MPFComponent *detect_P_) { \
   delete detect_P_; \
  }
+```
 # C++ Component Build and Configuration Issues
 A C++ component library must be built for the same C++ compiler and Linux version that is used by the MPF Component Executable. This is to ensure compatibility between the executable and the library functions at the Application Binary Interface (ABI) level. At this writing, the MPF runs on CentOS 7.2-1511 (kernel version 3.10.0-327), and the MPF C++ component executable is built with g++ (GCC) 4.8.5 20150623 (Red Hat 4.8.5-4).
 
