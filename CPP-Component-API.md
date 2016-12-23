@@ -5,7 +5,7 @@ Each instance of a Component Executable runs as a separate process and loads in 
 
 The Component Abstraction Layer is the interface between components and the rest of the MPF. A component developer implements a component by extending MPFDetectionComponent.
 
-As an alternative to extending MPFDetectionComponent directly, a developer may extend one of several convenience adapter classes provided by the MPF or write their own component-specific adapter.  An adapter class, such as the ExampleDetectionComponentAdapter depicted in Figure 3, provides default implementations of one or more of the virtual methods in MPFDetectionComponent. This ensures that the Component Logic properly extends from the classes defined in the Component Abstraction Layer and enables component developers to concentrate on implementation of the detection algorithm.
+As an alternative to extending MPFDetectionComponent directly, a developer may extend one of several convenience adapter classes provided by the MPF or write their own component-specific adapter. An adapter class, such as the ExampleDetectionComponentAdapter depicted in Figure 3, provides default implementations of one or more of the virtual methods in MPFDetectionComponent. This ensures that the Component Logic properly extends from the classes defined in the Component Abstraction Layer and enables component developers to concentrate on implementation of the detection algorithm.
 
 # C++ Component Base Class Header
 The MPFComponent class is an abstract base class from which all MPF components are derived. The architecture currently only supports detection component types. All components must extend this base class, albeit indirectly, via MPFDetectionComponent, which is described in Section 2.3.2.
@@ -45,11 +45,84 @@ namespace MPF {
 } // namespace MPF
 ```
 Listing 1: Component Base Class Header
-The MPF system calls Init() once to cause the component to initialize itself. If initialization is successful the component returns true, otherwise it returns false. Likewise, the Close() member function is called when it is time to shut down the component. This method is called before the component instance is deleted (see Section 2.3.3 below).
 
-The GetComponentType() member function allows the MPF system to determine what type of component it is. Note that the component API for a detection type of component is presented in more detail in Section 2.3. The API for other component types may be developed in the future. 
+### Init
 
-Finally, the base component class contains a private run_directory data member that the MPF system will set to the full path name of the directory in which the component was installed, using SetRunDirectory(). This variable can be accessed using GetRunDirectory(). The value returned is the full path to the directory above where the component tar file was unpackaged. In other words, it points to the parent of the component’s own directory tree.
+The MPF Component Abstraction Layer calls Init() once to cause the component to initialize itself.
+
+* Function Definition: `bool Init()`
+* Parameters: none
+* Returns: (bool) Return true if initialization is successful, otherwise return false.
+* Example:
+```C++
+bool HelloWorld::Init() {
+    // Determine where the executable is running
+    string run_dir = GetRunDirectory();
+    if (run_dir.empty()) {
+        run_dir = ".";
+    }
+
+    // Configure logger
+    string plugin_dir = run_dir + "/HelloWorldTest";
+    log4cxx::xml::DOMConfigurator::configure(run_dir + "/config/Log4cxxConfig.xml");
+    hw_logger_ = log4cxx::Logger::getLogger("HelloWorldTest");
+
+    LOG4CXX_INFO(hw_logger_, "Initialized. Running from directory " << run_dir);
+
+    return true;
+}
+```
+
+###Close
+
+Close() is called when it is time to shut down the component. This method is called before the component instance is deleted (see Section 2.3.3 <TODO> below).
+
+* Function Definition: `bool Close()`
+* Parameters: none
+* Returns: (bool) Return true if successful, otherwise return false.
+* Example:
+```C++
+bool HelloWorld::Close() {
+    return true;
+}
+```
+
+### GetComponentType
+
+The GetComponentType() member function allows the MPF system to determine what type of component it is. Currently only `MPF_DETECTION_COMPONENT` is the only supported component type. The API for other component types may be developed in the future. 
+
+* Function Definition:
+`MPFComponentType GetComponentType()`
+* Parameters: none
+* Returns: (MPFComponentType) Currently, `MPF_DETECTION_COMPONENT` is the only supported return value. 
+* Example:
+```C++
+MPFComponentType getComponentType() {
+      return MPF_DETECTION_COMPONENT;
+};
+```
+
+### GetRunDirectory
+
+Returns the value of the private `run_directory` data member which contains the full path name of the directory in which the component was installed.
+
+* Function Definition: `string GetRunDirectory()`
+* Parameters: none
+* Returns: (string) Full path of the directory in which the component was installed
+* Example:
+```
+    string run_dir = GetRunDirectory();
+```
+### SetRunDirectory
+
+Function Description
+
+* Function Definition: ``
+* Parameters:
+* Returns:
+* Example:
+
+
 
 # C++ Detection Component
 ## C++ Detection Component Overview
