@@ -57,13 +57,8 @@ The MPF Component API calls Init() once to cause the component to initialize its
 * Example:
 ```C++
 bool HelloWorld::Init() {
-    // Configure logger
-    string plugin_dir = run_dir + "/HelloWorldTest";
-    log4cxx::xml::DOMConfigurator::configure(run_dir + "/config/Log4cxxConfig.xml");
-    hw_logger_ = log4cxx::Logger::getLogger("HelloWorldTest");
-
-    LOG4CXX_INFO(hw_logger_, "Component Initialized.");
-
+    // Setup logger
+    // Load data models, etc.
     return true;
 }
 ```
@@ -94,7 +89,7 @@ The GetComponentType() member function allows the MPF Component API to determine
 * Example:
 ```C++
 MPFComponentType getComponentType() {
-      return MPF_DETECTION_COMPONENT;
+    return MPF_DETECTION_COMPONENT;
 };
 ```
 
@@ -107,7 +102,7 @@ Returns the value of the private `run_directory` data member which contains the 
 * Returns: (string) Full path of the directory in which the component was installed
 * Example:
 ```
-    string run_dir = GetRunDirectory();
+string run_dir = GetRunDirectory();
 ```
 ### SetRunDirectory
 
@@ -405,18 +400,17 @@ MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &t
 }
 ```
 
-
 ###MPFVideoJob
-The Component receives an MPFVideoJob structure that contains the data_uri specifying the location of the video file. The structure also contains start_frame and stop_frame, which indicate the frame numbers corresponding to the segment of the video that should be processed to look for detections. The first frame in the video is defined to be frame number 0. The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map.
+The Component receives an `MPFVideoJob` structure that contains the `data_uri` specifying the location of the video file. The structure also contains `start_frame` and `stop_frame`, which indicate the frame numbers corresponding to the segment of the video that should be processed to look for detections. The first frame in the video is defined to be frame number 0. The component must look for detections in every frame starting from `start_frame` and ending with `stop_frame`, unless a frame interval greater than 1 is provided in the `job_properties` map.
 
 For frame intervals greater than 1, the component must look for detections starting with the first frame, and then skip frames as specified by the frame interval, until or before it reaches the stop frame. For example, given a start frame of 0, a stop frame of 99, and a frame interval of 2, then the detection component must look for objects in frames numbered 0, 2, 4, 6, ..., 98.
 
-The GetDetections(MPFVideoJob …) function must populate a vector of MPFVideoTrack structures, one for each track found in the video. The MPFVideoTrack structure specifies the start and stop frame number of a tracked object and a map of frame numbers to MPFImageLocation structures. The start and stop frames in the MPFVideoTrack structure are the first and last frames in which the object was detected, inclusive. The confidence field is a float that represents the "quality" of the detection. The value of this field should range between 0.0 and 1.0, with higher quality detections being given a higher confidence value. If the component is unable to supply a confidence value, it should return -1.0.
+The `GetDetections(MPFVideoJob …)` function must populate a vector of `MPFVideoTrack` structures, one for each track found in the video. The `MPFVideoTrack` structure specifies the start and stop frame number of a tracked object and a map of frame numbers to `MPFImageLocation` structures. The start and stop frames in the `MPFVideoTrack` structure are the first and last frames in which the object was detected, inclusive. The confidence field is a float that represents the "quality" of the detection. The value of this field should range between 0.0 and 1.0, with higher quality detections being given a higher confidence value. If the component is unable to supply a confidence value, it should return -1.0.
 
 ###Detection Properties
-The detection_properties map may be used by a component to specify information about the detected object. For example, a component that detects text may add an entry to this map where the key is TRANSCRIPTION and the value is a string representing the text found in the video segment. There is no restriction on the keys or the number of entries that can be added to this map. For best practice, keys should be in all caps.
+The `detection_properties` map may be used by a component to specify information about the detected object. For example, a component that detects text may add an entry to this map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment. There is no restriction on the keys or the number of entries that can be added to this map. For best practice, keys should be in all caps.
 
-Each MPFImageLocation structure represents the location of a single detection object in a single video frame or image. The x_upper_left and y_upper_left fields indicate the location, in pixels, of the upper left corner of the bounding box. The width and height fields indicate the width and height of the bounding box in pixels. MPFImageLocations also have a confidence field and detection_properties map. For video frames, the number of the frame in which the object was detected is used as the key for the associated MPFImageLocation value in the frame_locations map of the MPFVideoTrack. For some tracks, it is possible that the object was not detected in every single frame between the track start frame and track stop frame.
+Each `MPFImageLocation` structure represents the location of a single detection object in a single video frame or image. The `x_upper_left` and `y_upper_left` fields indicate the location, in pixels, of the upper left corner of the bounding box. The width and height fields indicate the width and height of the bounding box in pixels. MPFImageLocations also have a confidence field and `detection_properties` map. For video frames, the number of the frame in which the object was detected is used as the key for the associated `MPFImageLocation` value in the `frame_locations` map of the `MPFVideoTrack`. For some tracks, it is possible that the object was not detected in every single frame between the track start frame and track stop frame.
 
 ## C++ Detection Component Factory Functions
 Every detection component must include the following macros in its implementation:
@@ -436,8 +430,9 @@ The creator macro takes the `TYPENAME` of the detection component (for example, 
  extern "C" MPFComponent *component_deleter(MPFComponent *detect_P_) { \
   delete detect_P_; \
  }
+
 ```
-# C++ Component Build and Configuration Issues
+# C++ Component Build and Configuration
 A C++ component library must be built for the same C++ compiler and Linux version that is used by the MPF Component Executable. This is to ensure compatibility between the executable and the library functions at the Application Binary Interface (ABI) level. At this writing, the MPF runs on CentOS 7.2-1511 (kernel version 3.10.0-327), and the MPF C++ component executable is built with g++ (GCC) 4.8.5 20150623 (Red Hat 4.8.5-4).
 
 Components should be supplied as a tar file, which includes not only the component library, but any other libraries or files needed for execution. This includes all other non-standard libraries used by the component (aside from the standard Linux and C++ libraries), and any configuration or data files.
