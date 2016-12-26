@@ -152,119 +152,6 @@ namespace MPF {
   UNKNOWN, VIDEO, IMAGE, AUDIO, INVALID_TYPE
   };
 
-  enum MPFDetectionError {
-    MPF_DETECTION_SUCCESS = 0,
-    MPF_OTHER_DETECTION_ERROR_TYPE,
-    MPF_DETECTION_NOT_INITIALIZED,
-    MPF_UNRECOGNIZED_DATA_TYPE,
-    MPF_UNSUPPORTED_DATA_TYPE,
-    MPF_INVALID_DATAFILE_URI,
-    MPF_COULD_NOT_OPEN_DATAFILE,
-    MPF_COULD_NOT_READ_DATAFILE,
-    MPF_FILE_WRITE_ERROR,
-    MPF_IMAGE_READ_ERROR,
-    MPF_BAD_FRAME_SIZE,
-    MPF_BOUNDING_BOX_SIZE_ERROR,
-    MPF_INVALID_FRAME_INTERVAL,
-    MPF_INVALID_START_FRAME,
-    MPF_INVALID_STOP_FRAME,
-    MPF_DETECTION_FAILED,
-    MPF_DETECTION_TRACKING_FAILED,
-    MPF_INVALID_PROPERTY,
-    MPF_MISSING_PROPERTY,
-    MPF_JOB_PROPERTY_IS_NOT_INT,
-    MPF_JOB_PROPERTY_IS_NOT_FLOAT,
-    MPF_INVALID_ROTATION,
-    MPF_MEMORY_ALLOCATION_FAILED
-  };
-
-  struct MPFImageLocation {
-    int x_left_upper;
-    int y_left_upper;
-    int width;
-    int height;
-    float confidence; // optional
-    Properties detection_properties;
-
-    MPFImageLocation() : MPFImageLocation(-1, -1, -1, -1) {}
-
-    MPFImageLocation(int x_left_upper, int y_left_upper, int width, int height,
-        float confidence = -1, const Properties &detection_properties = {}) :
-      x_left_upper(x_left_upper), y_left_upper(y_left_upper),
-      width(width), height(height), confidence(confidence),
-      detection_properties(detection_properties) {}
-  };
-
-  struct MPFVideoTrack {
-    int start_frame;
-    int stop_frame;
-    map<int, MPFImageLocation> frame_locations;
-    float confidence; // optional
-    Properties detection_properties;
-
-    MPFVideoTrack() : MPFVideoTrack(-1, -1) {}
-
-    MPFVideoTrack(int start, int stop, float confidence = -1,
-        const Properties &detection_properties = {}) :
-      start_frame(start), stop_frame(stop), confidence(confidence),
-      detection_properties(detection_properties) {}  
-  };
-
-  struct MPFAudioTrack {
-    int start_time;
-    int stop_time;
-    float confidence; // optional
-    Properties detection_properties;
-
-    MPFAudioTrack() : MPFAudioTrack(-1, -1) {}
-
-    MPFAudioTrack(int start, int stop, float confidence = -1,
-        const Properties &detection_properties = {}) :
-      start_time(start), stop_time(stop), confidence(confidence),
-      detection_properties(detection_properties) {}
-  };
-
-  struct MPFJob {
-    const string job_name;
-    const string data_uri;
-    const Properties job_properties;
-    const Properties media_properties;
-
-  protected:
-    MPFJob(const string &job_name, const string &data_uri,
-        const Properties &job_properties, const Properties media_properties) :
-      job_name(job_name), data_uri(data_uri), job_properties(job_properties),
-      media_properties(media_properties) {}
-  };
-
-  struct MPFVideoJob : MPFJob {
-    const int start_frame;
-    const int stop_frame;
-
-    MPFVideoJob(const string &job_name, const string &data_uri,
-        int start_frame, int stop_frame, const Properties &job_properties,
-        const Properties &media_properties) :
-      MPFJob(job_name, data_uri, job_properties, media_properties),
-      start_frame(start_frame), stop_frame(stop_frame) {}
-  };
-
-  struct MPFImageJob : MPFJob {
-    MPFImageJob(const string &job_name, const string &data_uri,
-        const Properties &job_properties, const Properties &media_properties) :
-      MPFJob(job_name, data_uri, job_properties, media_properties) {}
-  };
-
-  struct MPFAudioJob : MPFJob {
-    const int start_time;
-    const int stop_time;
-
-    MPFAudioJob(const string &job_name, const string &data_uri,
-        int start_time, int stop_time, const Properties &job_properties,
-        const Properties &media_properties) :
-      MPFJob(job_name, data_uri, job_properties, media_properties),
-      start_time(start_time), stop_time(stop_time) {}
-  };
-
   class MPFDetectionComponent : public MPFComponent {
   public:
     virtual ~MPFDetectionComponent() { }
@@ -295,7 +182,7 @@ namespace MPF {
 ```
 
 
-###MPFJob
+###struct MPFJob
 
 Structure containing data used for detection of objects. 
 
@@ -341,8 +228,8 @@ MPFVideoJob(const string &job_name, const string &data_uri,
 
 | Member  | Data Type  | Description  |
 |---|---|---|
-|  start_frame | const int  | Indicates the first frame number of the video that should be processed to look for detections.  |
-| stop_frame  | const int  | Indicates the last frame number of the video that should be processed to look for detections. |
+|  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
+| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections. |
 Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0. 
 
 ###MPFAudioJob
@@ -361,8 +248,8 @@ MPFAudioJob(const string &job_name, const string &data_uri,
 
 | Member  | Data Type  | Description  |
 |---|---|---|
-|  start_time | const int  | Indicates the time (in milliseconds) indicating the beginning of the segment of the audio file that should be processed to look for detections. Time starts at 0ms.   |
-| stop_time  | const int  | Indicates the time (in milliseconds) indicating the end of the segment of the audio file that should be processed to look for detections. Time starts at 0ms. |
+|  start_time | const int  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
+| stop_time  | const int  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
 
 
 ### MPFImageLocation
@@ -381,56 +268,52 @@ MPFImageLocation(int x_left_upper, int y_left_upper, int width, int height,
 
 | Member  | Data Type  | Description  |
 |---|---|---|
-| x_left_upper|  |  |
-| y_left_upper |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-  struct MPFImageLocation {
-    int x_left_upper;
-    int y_left_upper;
-    int width;
-    int height;
-    float confidence; // optional
-    Properties detection_properties;
+| x_left_upper| int | Upper left X coordinate of the detected object. |
+| y_left_upper | int | Upper left Y coordinate of the detected object. |
+| width | int | Pixel width of the detected object. |
+| height | int | Pixel height of the detected object. |
+| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
-    MPFImageLocation() : MPFImageLocation(-1, -1, -1, -1) {}
+### MPFVideoTrack 
 
-    MPFImageLocation(int x_left_upper, int y_left_upper, int width, int height,
-        float confidence = -1, const Properties &detection_properties = {}) :
-      x_left_upper(x_left_upper), y_left_upper(y_left_upper),
-      width(width), height(height), confidence(confidence),
-      detection_properties(detection_properties) {}
-  };
+Structure used to store the location of detected objects in an image.
 
-  struct MPFVideoTrack {
-    int start_frame;
-    int stop_frame;
-    map<int, MPFImageLocation> frame_locations;
-    float confidence; // optional
-    Properties detection_properties;
+*Constructor:
 
-    MPFVideoTrack() : MPFVideoTrack(-1, -1) {}
+```
+MPFVideoTrack()
+MPFVideoTrack(int start, int stop, float confidence = -1, const Properties &detection_properties = {})
 
-    MPFVideoTrack(int start, int stop, float confidence = -1,
-        const Properties &detection_properties = {}) :
-      start_frame(start), stop_frame(stop), confidence(confidence),
-      detection_properties(detection_properties) {}  
-  };
+```
+* Members:
 
-  struct MPFAudioTrack {
-    int start_time;
-    int stop_time;
-    float confidence; // optional
-    Properties detection_properties;
+| Member  | Data Type  | Description  |
+|---|---|---|
+| start_frame| int | The first frame number (0-based index) that contained the detected object. |
+| stop_frame| int | The last frame number (0-based index) that contained the detected object. |
+| frame_locations| map<int, MPFImageLocation> | The key of the map indicates the frame number in which the object was detected. The value indicates the location of the detected object at the associated frame. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
+| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
-    MPFAudioTrack() : MPFAudioTrack(-1, -1) {}
+### MPFAudioTrack 
 
-    MPFAudioTrack(int start, int stop, float confidence = -1,
-        const Properties &detection_properties = {}) :
-      start_time(start), stop_time(stop), confidence(confidence),
-      detection_properties(detection_properties) {}
-  };
+Structure used to store the location of detected objects in an image.
+
+*Constructor:
+
+```
+MPFAudioTrack()
+MPFAudioTrack(int start, int stop, float confidence = -1,const Properties &detection_properties = {})
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+| start_time| int | The time (0-based index, in ms) when the audio detection event started.  |
+| stop_time| int | The time (0-based index, in ms) when the audio detection event stopped. |
+| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+| detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 ###Job and Media Properties
 The job_properties map contains a`string` representing the property name and the a `string` representing the property value. These names correspond to the property names specified in the component registration file described in "Installing and Registering a Component"<TODO>. The values are determined when the user creates the job’s pipeline through the WFM.
@@ -523,6 +406,38 @@ MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &t
     return MPF_DETECTION_SUCCESS;
 }
 ```
+
+##MPFDetectionError
+
+|  ENUM  |   Description  |
+|---|---|---|
+|  |  |
+|  |  |
+  enum MPFDetectionError {
+    MPF_DETECTION_SUCCESS = 0,
+    MPF_OTHER_DETECTION_ERROR_TYPE,
+    MPF_DETECTION_NOT_INITIALIZED,
+    MPF_UNRECOGNIZED_DATA_TYPE,
+    MPF_UNSUPPORTED_DATA_TYPE,
+    MPF_INVALID_DATAFILE_URI,
+    MPF_COULD_NOT_OPEN_DATAFILE,
+    MPF_COULD_NOT_READ_DATAFILE,
+    MPF_FILE_WRITE_ERROR,
+    MPF_IMAGE_READ_ERROR,
+    MPF_BAD_FRAME_SIZE,
+    MPF_BOUNDING_BOX_SIZE_ERROR,
+    MPF_INVALID_FRAME_INTERVAL,
+    MPF_INVALID_START_FRAME,
+    MPF_INVALID_STOP_FRAME,
+    MPF_DETECTION_FAILED,
+    MPF_DETECTION_TRACKING_FAILED,
+    MPF_INVALID_PROPERTY,
+    MPF_MISSING_PROPERTY,
+    MPF_JOB_PROPERTY_IS_NOT_INT,
+    MPF_JOB_PROPERTY_IS_NOT_FLOAT,
+    MPF_INVALID_ROTATION,
+    MPF_MEMORY_ALLOCATION_FAILED
+  };
 
 ###MPFVideoJob
 The Component receives an `MPFVideoJob` structure that contains the `data_uri` specifying the location of the video file. The structure also contains `start_frame` and `stop_frame`, which indicate the frame numbers corresponding to the segment of the video that should be processed to look for detections. The first frame in the video is defined to be frame number 0. The component must look for detections in every frame starting from `start_frame` and ending with `stop_frame`, unless a frame interval greater than 1 is provided in the `job_properties` map.
