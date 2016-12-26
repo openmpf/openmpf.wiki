@@ -164,6 +164,8 @@ For convenience, the OpenMPF Component API provides the MPFImageReader and MPFVi
 
 ## C++ Detection Base Component Header
 
+[OpenMPF Detection Base Class](github/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
+
 ```C++
 namespace MPF {
   namespace COMPONENT {
