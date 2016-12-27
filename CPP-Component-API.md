@@ -1,8 +1,5 @@
 > **NOTICE:** This software (or technical data) was produced for the U.S. Government under contract, and is subject to the Rights in Data-General Clause 52.227-14, Alt. IV (DEC 2007). Copyright 2016 The MITRE Corporation. All Rights Reserved.
 
-
-> **NOTE**: This section is a work in progress. Please check back regularly for updates.
-
 # Table of Contents
 
 <!-- toc -->
@@ -62,6 +59,7 @@ Components are integrated into MPF through the use of  OpenMPF's *Component Exec
 A work unit in OpenMPF is referred to as a *job*.
 
 The *Component Executable*:
+
 1. Receives and parses requests from OpenMPF jobs
 2. Invokes functions on the component to obtain detection results
 3. Populates and sends the respective responses to OpenMPF
@@ -195,7 +193,7 @@ Returns the value of the private `run_directory` data member which contains the 
 `string GetRunDirectory()`
 * Parameters: none
 * Returns: (string) Full path of the parent folder above where the component was installed.
-* Example:
+* Sample Usage:
 ```C++
 string run_dir = GetRunDirectory();
 string plugin_path = run_dir + "/SampleComponent";
@@ -406,8 +404,6 @@ MPFJob(
 | job_properties <a name="job-properties"></a> | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
 | media_properties <a name="media-properties"></a> | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
 
-> **EXAMPLE - Using job_properties**: A component that detects text may add an entry to the job_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
-
 
 #### MPFImageJob
 Extends [`MPFJob`](#mpfjob)
@@ -517,6 +513,8 @@ MPFImageLocation(
 | confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
 | detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
+> **EXAMPLE - Using detection_properties**: A component that performs generic object classification could add an entry to the job_properties which corresponds to the type of object detected.
+
 #### MPFVideoTrack
 
 Structure used to store the location of detected objects in an image.
@@ -541,6 +539,8 @@ MPFVideoTrack(
 | frame_locations| map<int, MPFImageLocation> | The key of the map indicates the frame number in which the object was detected. The value indicates the location of the detected object at the associated frame. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
 | confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
 | detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+
+> **EXAMPLE - Using detection_properties**: A component that detects text could add an entry to the job_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
 
 #### MPFAudioTrack
 
@@ -660,5 +660,5 @@ The following configuration can be used to match the format of other OpenMPF log
     <appender-ref ref="SAMPLECOMPONENT-FILE"/>
   </logger>
 
- </log4j:configuration>
+</log4j:configuration>
 ```
