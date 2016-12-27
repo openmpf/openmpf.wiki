@@ -43,8 +43,6 @@ To develop a component, you will be required to extend [`MPFDetectionComponent`]
 * [`Close()`](#close)
 * [`Supports(MPFDetectionDataType)`](#supportsmpfdetectiondatatype)
 * [`GetDetectionType()`](#getdetectiontype)
-
-
 * [`GetDetections(MPFVideoJob …)`](#getdetectionsmpfvideojob-)
 * [`GetDetections(MPFAudioJob …)`](#getdetectionsmpfaudiojob-)
 * [`GetDetections(MPFImageJob …)`](#getdetectionsmpfimagejob-)
@@ -52,10 +50,30 @@ To develop a component, you will be required to extend [`MPFDetectionComponent`]
 
 >**IMPORTANT:** Each detection component must implement all of the `GetDetections()` functions or extend from a superclass which provides implementations for them.
 >
->If your component does not support a particular datatype, it should simply `return MPF_UNSUPPORTED_DATA_TYPE`;
+>If your component does not support a particular datatype, it should simply:
+>`return MPF_UNSUPPORTED_DATA_TYPE;`
 
 
 # API Specification
+
+The OpenMPF API consists of two Classes:
+
+* [`MPFComponent`](#mpfcomponent-api) - An abstract base class for components
+* [`MPFDetectionComponent`](#mpfdetectioncomponent-api) extends [`MPFComponent`](#mpfcomponent-api) - An abstract class that should be extended by all MPF detection components
+
+Contained within these classes are the following data structures which contain details about a specific job (work unit):
+* [`MPFJob`](#mpfjob)
+* [`MPFImageJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
+* [`MPFVideoJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
+* [`MPFAudioJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
+
+And the following data structures which contain details about a components detection results:
+
+* [`MPFImageLocation`](#mpfimagelocation)
+* [`MPFVideoTrack`](#mpfvideotrack)
+* [`MPFAudioTrack`](#mpfaudiotrack)
+
+Components must also include two [Component Factory Functions](#c-detection-component-factory-functions).
 
 ## MPFComponent API
 The [`MPFComponent`](#mpfcomponent-api) class is the abstract base class utilized by all MPF components.
@@ -141,7 +159,7 @@ Allows the user to override the value of the private `run_directory` data member
 
 The [`MPFDetectionComponent`](#mpfdetectioncomponent-api) class is the abstract class utilized by all MPF detection components. This class provides functions for developers to integrate detection logic into OpenMPF.
 
-## Supports(MPFDetectionDataType)
+### Supports(MPFDetectionDataType)
 
 Returns the supported data types of the component.
 
@@ -162,7 +180,7 @@ bool SampleComponent::Supports(MPFDetectionDataType data_type) {
 }
 ```
 
-## GetDetectionType()
+### GetDetectionType()
 
 Returns the type of object detected by the component.
 
@@ -227,7 +245,7 @@ MPFJob(const string &job_name, const string &data_uri,
 
 
 ### MPFImageJob
-Extends MPFJob
+Extends [`MPFJob`](#mpfjob)
 
 Structure containing data used for detection of objects in image files.
 
@@ -239,7 +257,7 @@ Structure containing data used for detection of objects in image files.
 * Members: N/A
 
 ### MPFVideoJob
-Extends MPFJob
+Extends [`MPFJob`](#mpfjob)
 
 Structure containing data used for detection of objects in video files.
 
@@ -258,7 +276,7 @@ MPFVideoJob(const string &job_name, const string &data_uri,
 Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0.
 
 ### MPFAudioJob
-Extends MPFJob
+Extends [`MPFJob`](#mpfjob)
 
 Structure containing data used for detection of objects in video files.
 
