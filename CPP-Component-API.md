@@ -1,6 +1,48 @@
-## NOTE: This section is a work in progress. Please check back regularly for updates.
+>**NOTE**: This section is a work in progress. Please check back regularly for updates.
 
 # C++ Component API Overview
+
+<!-- toc -->
+
+- [C++ Component API Overview](#c-component-api-overview)
+	- [How Components Integrate into OpenMPF](#how-components-integrate-into-openmpf)
+	- [Getting Started](#getting-started)
+- [API Specification](#api-specification)
+	- [MPFComponent API](#mpfcomponent-api)
+		- [Init()](#init)
+		- [Close()](#close)
+		- [GetComponentType()](#getcomponenttype)
+		- [GetRunDirectory()](#getrundirectory)
+		- [SetRunDirectory(string)](#setrundirectorystring)
+	- [MPFDetectionComponent API](#mpfdetectioncomponent-api)
+		- [Component Adapters](#component-adapters)
+		- [MPFDetectionComponent Member Functions](#mpfdetectioncomponent-member-functions)
+			- [Supports(MPFDetectionDataType)](#supportsmpfdetectiondatatype)
+			- [GetDetectionType()](#getdetectiontype)
+			- [GetDetections(MPFVideoJob …)](#getdetectionsmpfvideojob)
+			- [GetDetections(MPFImageJob …)](#getdetectionsmpfimagejob)
+			- [GetDetections(MPFAudioJob …)](#getdetectionsmpfaudiojob)
+		- [MPFDetectionComponent Data Structures](#mpfdetectioncomponent-data-structures)
+			- [MPFJob](#mpfjob)
+			- [MPFImageJob](#mpfimagejob)
+			- [MPFVideoJob](#mpfvideojob)
+			- [MPFAudioJob](#mpfaudiojob)
+			- [MPFImageLocation](#mpfimagelocation)
+			- [MPFVideoTrack](#mpfvideotrack)
+			- [MPFAudioTrack](#mpfaudiotrack)
+			- [Job and Media Properties](#job-and-media-properties)
+	- [MPFDetectionError](#mpfdetectionerror)
+		- [MPFVideoJob](#mpfvideojob-1)
+		- [Detection Properties](#detection-properties)
+	- [C++ Detection Component Factory Functions](#c-detection-component-factory-functions)
+		- [Example](#example)
+- [C++ Component Build Operating System, Compilation, and Linking Environment](#c-component-build-operating-system-compilation-and-linking-environment)
+- [Component Development Best Practices](#component-development-best-practices)
+	- [Single-threaded Operation](#single-threaded-operation)
+	- [Stateless Behavior](#stateless-behavior)
+	- [Logging](#logging)
+
+<!-- tocstop -->
 
 The OpenMPF C++ Component API provides the ability for developers to integrate custom components into OpenMPF.
 This API can be utilized to develop components which provide:
@@ -83,7 +125,7 @@ The [`MPFComponent`](#mpfcomponent-api) class is the abstract base class utilize
 
 >**Note:** [`MPFComponent`](#mpfcomponent-api) is extended by [`MPFDetectionComponent`](#mpfdetectioncomponent-api). Component developers should extend [`MPFDetectionComponent`](#mpfdetectioncomponent-api).
 
-### Init
+### Init()
 
 The component should perform all initialization operations in the `Init` member function.
 `Init` will be called once by the OpenMPF Component Executable before any other member functions.
@@ -100,10 +142,10 @@ bool SampleComponent::Init() {
 }
 ```
 
-### Close
+### Close()
 
 The component should perform all shutdown operations in the `Close` member function.
-`Close` will be called once by the OpenMPF Component Executable.
+`Close` will be called once by the OpenMPF Component Executable prior to component shutdown.
 
 This method is called before the component instance is deleted (see [Component Factory Functions](https://github.com/openmpf/openmpf/wiki/CPP-Component-API/_edit#c-detection-component-factory-functions)).
 
@@ -118,7 +160,7 @@ bool SampleComponent::Close() {
 }
 ```
 
-### GetComponentType
+### GetComponentType()
 
 The GetComponentType() member function allows the MPF Component API to determine the component "type." Currently `MPF_DETECTION_COMPONENT` is the only supported component type. APIs for other component types may be developed in the future.
 
@@ -133,7 +175,7 @@ MPFComponentType SampleComponent::GetComponentType() {
 };
 ```
 
-### GetRunDirectory
+### GetRunDirectory()
 
 Returns the value of the private `run_directory` data member which contains the full path name of the directory in which the component was installed.
 
@@ -142,7 +184,7 @@ Returns the value of the private `run_directory` data member which contains the 
 * Returns: (string) Full path of the directory in which the component was installed
 
 
-### SetRunDirectory
+### SetRunDirectory(string)
 
 Allows the user to override the value of the private `run_directory` data member which contains the full path name of the directory in which the component was installed.
 
@@ -159,7 +201,21 @@ Allows the user to override the value of the private `run_directory` data member
 
 The [`MPFDetectionComponent`](#mpfdetectioncomponent-api) class is the abstract class utilized by all MPF detection components. This class provides functions for developers to integrate detection logic into OpenMPF.
 
-### Supports(MPFDetectionDataType)
+
+### Component Adapters
+As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
+
+>**Component Adapters Sample Use Case - Using Adaptors to Provide Simple Image and Video Handling:**
+>A simple detector that operates on videos may simply go through the video frame-by-frame, extract each frame’s data, and perform detections on that data as though it were processing a new unrelated image each time. As each frame is processed, one or more `MPFImageLocations` are generated.
+>
+>Generally, it is preferred that a detection component that supports `VIDEO` data is able to perform tracking across video frames to appropriately correlate `MPFImageLocation` detections across frames.
+>
+>An adapters could be developed to perform simple tracking. This would correlate `MPFImageLocation` detections across frames by naïvely looking for bounding box regions in each contiguous frame that overlap by a given threshold such as 50%.
+
+
+### MPFDetectionComponent Member Functions
+
+#### Supports(MPFDetectionDataType)
 
 Returns the supported data types of the component.
 
@@ -180,7 +236,7 @@ bool SampleComponent::Supports(MPFDetectionDataType data_type) {
 }
 ```
 
-### GetDetectionType()
+#### GetDetectionType()
 
 Returns the type of object detected by the component.
 
@@ -200,186 +256,8 @@ std::string SampleComponent::GetDetectionType() {
 }
 ```
 
-### Component Adapters
-As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly, a developer may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
 
-<details>
-  <summary>Component Adapters: Using Adaptors to Provide Simple Image and Video Handling </summary>
-  <p>
-An MPFVideoTrack consists of a frame_locations map which associates frame numbers with MPFImageLocations. A simple detector that operates on videos may simply go through the video frame-by-frame, extract each frame’s data, and perform detections on that data as though it were processing a new unrelated image each time. As each frame is processed, one or more MPFImageLocations are generated.
-
-Generally, it is preferred that a detection component that supports VIDEO data is able to perform tracking across video frames to appropriately correlate MPFImageLocation detections. For example, if the same person is detected across 10 contiguous frames of the video, then the MPFImageLocations for all 10 frames should be part of the same MPFVideoTrack frame_locations map.
-
-Adapters can be developed to perform simple tracking. For example, a MPFSimpleTrackingComponentAdapter could be designed to correlate MPFImageLocation detections across frames by naïvely looking for bounding box regions in each contiguous frame that overlap by a given threshold such as 50%.
-
-Component developers can implement other adapters to present the pixel data in a MATLAB-friendly format, a raw >uint8_t* array, or any other format, depending on the Component Logic’s needs. For example, the MPF Component >API provides the convertSegmentToFrameData() utility function that can be used with the >MPFVideoFrameDataDetectionAdapter to convert the segment of a video from an MPFVideoJob into a vector of byte >arrays, one array per frame. Refer to the ExampleVideoFrameDataDetection class in Figure 9 in Appendix A for more information.
-
-Note that the use of an adapter is optional. The HelloWorld component does not use an adapter. Instead, that component extends from the MPFDetectionComponent class directly. In most cases, a simple component will not support VIDEO, AUDIO, and IMAGE data types (AUDIO and IMAGE often being mutually exclusive). It is assumed that >most components will extend from an adapter as a matter of convenience. This is so that the adapter implements >one or more GetDetections() functions by returning the MPF_UNSUPPORTED_DATA_TYPE error.
-</p>
-</details>
-
->**Note on Utility Classes:**
-For convenience, the OpenMPF Component API provides the MPFImageReader and MPFVideoCapture utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
-
-[**See the latest source here.**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
-
-### MPFJob
-
-Structure containing data used for detection of objects.
-
-* Constructor:
-
-```
-MPFJob(const string &job_name, const string &data_uri,
-        const Properties &job_properties, const Properties media_properties)
-```
-
-* Members:
-
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  job_name | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
-| data_uri  | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
-| job_properties  | const Properties  | Contains a map of <`string`,`string`> which represents the property name and the the property value.   |
-| media_properties  | const Properties  | Contains a map of metadata about the media associated with the job.   |
-
-
-### MPFImageJob
-Extends [`MPFJob`](#mpfjob)
-
-Structure containing data used for detection of objects in image files.
-
-* Constructor:
-```
- MPFImageJob(const string &job_name, const string &data_uri,
-        const Properties &job_properties, const Properties &media_properties)
-```
-* Members: N/A
-
-### MPFVideoJob
-Extends [`MPFJob`](#mpfjob)
-
-Structure containing data used for detection of objects in video files.
-
-* Constructor:
-```
-MPFVideoJob(const string &job_name, const string &data_uri,
-        int start_frame, int stop_frame, const Properties &job_properties,
-        const Properties &media_properties)`
-```
-* Members:
-
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
-| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections. |
-Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0.
-
-### MPFAudioJob
-Extends [`MPFJob`](#mpfjob)
-
-Structure containing data used for detection of objects in video files.
-
-* Constructor:
-
-```
-MPFAudioJob(const string &job_name, const string &data_uri,
-        int start_time, int stop_time, const Properties &job_properties,
-        const Properties &media_properties)
-```
-* Members:
-
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  start_time | const int  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
-| stop_time  | const int  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
-
-
-### MPFImageLocation
-
-Structure used to store the location of detected objects in an image.
-
-* Constructor:
-
-```
-MPFImageLocation()
-MPFImageLocation(int x_left_upper, int y_left_upper, int width, int height,
-        float confidence = -1, const Properties &detection_properties = {})
-
-```
-* Members:
-
-| Member  | Data Type  | Description  |
-|---|---|---|
-| x_left_upper| int | Upper left X coordinate of the detected object. |
-| y_left_upper | int | Upper left Y coordinate of the detected object. |
-| width | int | Pixel width of the detected object. |
-| height | int | Pixel height of the detected object. |
-| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
-
-### MPFVideoTrack
-
-Structure used to store the location of detected objects in an image.
-
-* Constructor:
-
-```
-MPFVideoTrack()
-MPFVideoTrack(int start, int stop, float confidence = -1, const Properties &detection_properties = {})
-
-```
-* Members:
-
-| Member  | Data Type  | Description  |
-|---|---|---|
-| start_frame| int | The first frame number (0-based index) that contained the detected object. |
-| stop_frame| int | The last frame number (0-based index) that contained the detected object. |
-| frame_locations| map<int, MPFImageLocation> | The key of the map indicates the frame number in which the object was detected. The value indicates the location of the detected object at the associated frame. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
-| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
-
-### MPFAudioTrack
-
-Structure used to store the location of detected objects in an image.
-
-* Constructor:
-
-```
-MPFAudioTrack()
-MPFAudioTrack(int start, int stop, float confidence = -1,const Properties &detection_properties = {})
-```
-* Members:
-
-| Member  | Data Type  | Description  |
-|---|---|---|
-| start_time| int | The time (0-based index, in ms) when the audio detection event started.  |
-| stop_time| int | The time (0-based index, in ms) when the audio detection event stopped. |
-| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-| detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
-
-### Job and Media Properties
-The job_properties map contains a`string` representing the property name and the a `string` representing the property value. These names correspond to the property names specified in the component registration file described in "Installing and Registering a Component"<TODO>. The values are determined when the user creates the job’s pipeline through the WFM.
-
-Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value.
-
-Furthermore, each job is given a media_properties map that contains metadata about the media associated with the job. The number and kind of entries in the map vary depending on the job type:
-
-MPFVideoJob.media_properties
-* `DURATION` : length of video in milliseconds
-* `FPS` : frames per second (averaged for variable frame rate video)
-
-MPFImageJob.media_properties
-* `ROTATION` : 0, 90, 180, or 270 degrees
-* `HORIZONTAL_FLIP` : TRUE if the image is mirrored across the Y-axis; FALSE otherwise
-* `EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8
-
-MPFAudioJob.media_properties
-* `DURATION` : length of audio file in milliseconds
-
-## MPF Detection Component Functions
-
-### GetDetections(MPFVideoJob …)
+#### GetDetections(MPFVideoJob …)
 
 Used to detect objects in a video. Prior to being sent to the component, videos are split into logical "segment" of video data and each segment (containing a range of frames) is assigned to a different job. Components are not guaranteed to receive requests in any order. For example, the first request processed by a component might receive a request for frames 300-399 of a Video A, while the next request may cover frames 900-999 of a Video B.
 
@@ -402,7 +280,7 @@ MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<
 }
 ```
 
-### GetDetections(MPFImageJob …)
+#### GetDetections(MPFImageJob …)
 
 Used to detect objects in image files. The MPFImageJob structure contains the data_uri specifying the location of the image file.
 
@@ -424,7 +302,7 @@ MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<
 }
 ```
 
-### GetDetections(MPFAudioJob …)
+#### GetDetections(MPFAudioJob …)
 
 Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Future capabilities may allow for segmentation of audio files. See Section 2.3.2.1 for descriptions of job_properties and job_name.
 
@@ -449,6 +327,169 @@ MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &t
     return MPF_DETECTION_SUCCESS;
 }
 ```
+
+
+>**Note on Utility Classes:**
+For convenience, the OpenMPF Component API provides the MPFImageReader and MPFVideoCapture utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
+
+[**See the latest source here.**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
+
+### MPFDetectionComponent Data Structures
+
+#### MPFJob
+
+Structure containing data used for detection of objects.
+
+* Constructor:
+
+```
+MPFJob(const string &job_name, const string &data_uri,
+        const Properties &job_properties, const Properties media_properties)
+```
+
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  job_name | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
+| data_uri  | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
+| job_properties  | const Properties  | Contains a map of <`string`,`string`> which represents the property name and the property value.   |
+| media_properties  | const Properties  | Contains a map of metadata about the media associated with the job.   |
+
+
+#### MPFImageJob
+Extends [`MPFJob`](#mpfjob)
+
+Structure containing data used for detection of objects in image files.
+
+* Constructor:
+```
+ MPFImageJob(const string &job_name, const string &data_uri,
+        const Properties &job_properties, const Properties &media_properties)
+```
+* Members: N/A
+
+#### MPFVideoJob
+Extends [`MPFJob`](#mpfjob)
+
+Structure containing data used for detection of objects in video files.
+
+* Constructor:
+```
+MPFVideoJob(const string &job_name, const string &data_uri,
+        int start_frame, int stop_frame, const Properties &job_properties,
+        const Properties &media_properties)`
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
+| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections. |
+Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0.
+
+#### MPFAudioJob
+Extends [`MPFJob`](#mpfjob)
+
+Structure containing data used for detection of objects in video files.
+
+* Constructor:
+
+```
+MPFAudioJob(const string &job_name, const string &data_uri,
+        int start_time, int stop_time, const Properties &job_properties,
+        const Properties &media_properties)
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  start_time | const int  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
+| stop_time  | const int  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
+
+
+#### MPFImageLocation
+
+Structure used to store the location of detected objects in an image.
+
+* Constructor:
+
+```
+MPFImageLocation()
+MPFImageLocation(int x_left_upper, int y_left_upper, int width, int height,
+        float confidence = -1, const Properties &detection_properties = {})
+
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+| x_left_upper| int | Upper left X coordinate of the detected object. |
+| y_left_upper | int | Upper left Y coordinate of the detected object. |
+| width | int | Pixel width of the detected object. |
+| height | int | Pixel height of the detected object. |
+| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+
+#### MPFVideoTrack
+
+Structure used to store the location of detected objects in an image.
+
+* Constructor:
+
+```
+MPFVideoTrack()
+MPFVideoTrack(int start, int stop, float confidence = -1, const Properties &detection_properties = {})
+
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+| start_frame| int | The first frame number (0-based index) that contained the detected object. |
+| stop_frame| int | The last frame number (0-based index) that contained the detected object. |
+| frame_locations| map<int, MPFImageLocation> | The key of the map indicates the frame number in which the object was detected. The value indicates the location of the detected object at the associated frame. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
+| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+
+#### MPFAudioTrack
+
+Structure used to store the location of detected objects in an image.
+
+* Constructor:
+
+```
+MPFAudioTrack()
+MPFAudioTrack(int start, int stop, float confidence = -1,const Properties &detection_properties = {})
+```
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+| start_time| int | The time (0-based index, in ms) when the audio detection event started.  |
+| stop_time| int | The time (0-based index, in ms) when the audio detection event stopped. |
+| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+| detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+
+#### Job and Media Properties
+The job_properties map contains a`string` representing the property name and the a `string` representing the property value. These names correspond to the property names specified in the component registration file described in "Installing and Registering a Component"<TODO>. The values are determined when the user creates the job’s pipeline through the WFM.
+
+Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value.
+
+Furthermore, each job is given a media_properties map that contains metadata about the media associated with the job. The number and kind of entries in the map vary depending on the job type:
+
+MPFVideoJob.media_properties
+* `DURATION` : length of video in milliseconds
+* `FPS` : frames per second (averaged for variable frame rate video)
+
+MPFImageJob.media_properties
+* `ROTATION` : 0, 90, 180, or 270 degrees
+* `HORIZONTAL_FLIP` : TRUE if the image is mirrored across the Y-axis; FALSE otherwise
+* `EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8
+
+MPFAudioJob.media_properties
+* `DURATION` : length of audio file in milliseconds
+
 
 ## MPFDetectionError
 
