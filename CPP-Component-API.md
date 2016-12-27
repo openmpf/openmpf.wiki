@@ -309,8 +309,8 @@ Used to detect objects in image files. The MPFImageJob structure contains the da
 
 | Parameter  | Data Type  | Description  |
 |---|---|---|
-|  job | `const MPFImageJob &`  |   |
-|  locations | `vector<MPFImageLocation>`  | The `MPFImageLocation` data for each detected object   |
+|  job | `const MPFImageJob &`  | Structure containing details about the work to be performed. See [`MPFImageJob`](#mpfimagejob) |
+|  locations | `vector<MPFImageLocation>`  | The [`MPFImageLocation`](#mpfimagelocation) data for each detected object.   |
 
 * Returns: MPFDetectionError
 * Example:
@@ -332,8 +332,8 @@ Used to detect objects in a video. Prior to being sent to the component, videos 
 
 | Parameter  | Data Type  | Description  |
 |---|---|---|
-| job  | `const MPFVideoJob &`  |   |
-| tracks  | `vector<MPFVideoTrack>`  |   |
+| job  | `const MPFVideoJob &`  |  Structure containing details about the work to be performed. See [`MPFVideoJob`](#mpfvideojob) |
+| tracks  | `vector<MPFVideoTrack>`  | The [`MPFVideoTrack`](#mpfvideotrack) data for each detected object.  |
 
 * Returns: MPFDetectionError
 * Example:
@@ -347,7 +347,7 @@ MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<
 
 #### GetDetections(MPFAudioJob …)
 
-Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
+Used to detect objects in audio files. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Function Definition:
 `MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)`
@@ -355,8 +355,8 @@ Used to detect objects in audio files. The MPFAudioJob structure contains the da
 
 | Parameter  | Data Type  | Description  |
 |---|---|---|
-| job  | `const MPFAudioJob &`  |   |
-| tracks  | `vector<MPFAudioTrack>`  |   |
+| job  | `const MPFAudioJob &`  | Structure containing details about the work to be performed. See [`MPFAudioJob`](#mpfaudiojob) |
+| tracks  | `vector<MPFAudioTrack>`  |  The [`MPFAudioTrack`](#mpfaudiotrack) data for each detected object  |
 
 * Returns: `MPFDetectionError`
 * Example:
@@ -444,7 +444,7 @@ MPFVideoJob(
   int start_frame,
   int stop_frame,
   const Properties &job_properties,
-  const Properties &media_properties)`
+  const Properties &media_properties)
 ```
 * Members:
 
