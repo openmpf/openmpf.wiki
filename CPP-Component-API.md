@@ -35,7 +35,6 @@
 			- [MPFVideoTrack](#mpfvideotrack)
 			- [MPFAudioTrack](#mpfaudiotrack)
 		- [MPFDetectionComponent Members](#mpfdetectioncomponent-members)
-			- [Job and Media Properties](#job-and-media-properties)
 			- [MPFDetectionError](#mpfdetectionerror)
 - [C++ Component Build Environment](#c-component-build-environment)
 - [Component Development Best Practices](#component-development-best-practices)
@@ -394,14 +393,16 @@ MPFJob(const string &job_name, const string &data_uri,
 ```
 
 * Members:
-
+<a name="job-name"></a>
+<a name="data-uri"></a>
+<a name="job-properties"></a>
+<a name="media-properties"></a>
 | Member  | Data Type  | Description  |
 |---|---|---|
 |  job_name | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
 | data_uri  | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
-| <a name="job-properties"></a>job_properties | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
-| <a name="media-properties"></a>media_properties  | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
-
+| job_properties | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
+| media_properties  | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
 
 > **EXAMPLE - Using job_properties**: A component that detects text may add an entry to the job_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
 
@@ -416,7 +417,14 @@ Structure containing data used for detection of objects in image files.
  MPFImageJob(const string &job_name, const string &data_uri,
         const Properties &job_properties, const Properties &media_properties)
 ```
-* Members: N/A
+* Members:
+
+| Member  | Data Type  | Description  |
+|---|---|---|
+|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
+| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
+| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
+| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /><br />Includes the following key-value pairs:<ul><li>`ROTATION` : 0, 90, 180, or 270 degrees</li><li>`HORIZONTAL_FLIP` : true if the image is mirrored across the Y-axis, otherwise false</li><li>`EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8</li></ul> |
 
 #### MPFVideoJob
 Extends [`MPFJob`](#mpfjob)
@@ -425,17 +433,24 @@ Structure containing data used for detection of objects in video files.
 
 * Constructor:
 ```
-MPFVideoJob(const string &job_name, const string &data_uri,
-        int start_frame, int stop_frame, const Properties &job_properties,
-        const Properties &media_properties)`
+MPFVideoJob(
+  const string &job_name,
+  const string &data_uri,
+  int start_frame,
+  int stop_frame,
+  const Properties &job_properties,
+  const Properties &media_properties)`
 ```
 * Members:
 
 | Member  | Data Type  | Description  |
 |---|---|---|
+|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
+| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
 |  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
 | stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections.|
-| job_properties | const Properties | [See MPFJob.job_properties](#job_properties) |
+| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
+| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pairs:<ul><li>`DURATION` : length of video in milliseconds</li><li>`FPS` : frames per second (averaged for variable frame rate video)</li></ul> |
 
 
 >**IMPORTANT:** For frame intervals greater than 1, the component must look for detections starting with the first frame, and then skip frames as specified by the frame interval, until or before it reaches the stop frame. For example, given a start frame of 0, a stop frame of 99, and a frame interval of 2, then the detection component must look for objects in frames numbered 0, 2, 4, 6, ..., 98.
@@ -449,16 +464,24 @@ Structure containing data used for detection of objects in video files.
 * Constructor:
 
 ```
-MPFAudioJob(const string &job_name, const string &data_uri,
-        int start_time, int stop_time, const Properties &job_properties,
-        const Properties &media_properties)
+MPFAudioJob(
+  const string &job_name,
+  const string &data_uri,
+  int start_time,
+  int stop_time,
+  const Properties &job_properties,
+  const Properties &media_properties)
 ```
 * Members:
 
 | Member  | Data Type  | Description  |
 |---|---|---|
+|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
+| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
 |  start_time | const int  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
 | stop_time  | const int  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
+| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
+| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pair:<ul><li>`DURATION` : length of audio file in milliseconds</li></ul> |
 
 
 #### MPFImageLocation
@@ -469,8 +492,13 @@ Structure used to store the location of detected objects in an image.
 
 ```
 MPFImageLocation()
-MPFImageLocation(int x_left_upper, int y_left_upper, int width, int height,
-        float confidence = -1, const Properties &detection_properties = {})
+MPFImageLocation(
+  int x_left_upper,
+  int y_left_upper,
+  int width,
+  int height,
+  float confidence = -1,
+  const Properties &detection_properties = {})
 
 ```
 * Members:
@@ -492,7 +520,11 @@ Structure used to store the location of detected objects in an image.
 
 ```
 MPFVideoTrack()
-MPFVideoTrack(int start, int stop, float confidence = -1, const Properties &detection_properties = {})
+MPFVideoTrack(
+  int start,
+  int stop,
+  float confidence = -1,
+  const Properties &detection_properties = {})
 
 ```
 * Members:
@@ -513,7 +545,11 @@ Structure used to store the location of detected objects in an image.
 
 ```
 MPFAudioTrack()
-MPFAudioTrack(int start, int stop, float confidence = -1,const Properties &detection_properties = {})
+MPFAudioTrack(
+  int start,
+  int stop,
+  float confidence = -1,
+  const Properties &detection_properties = {})
 ```
 * Members:
 
@@ -525,22 +561,6 @@ MPFAudioTrack(int start, int stop, float confidence = -1,const Properties &detec
 | detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 ### MPFDetectionComponent Members
-
-#### Job and Media Properties
-
-
-MPFVideoJob.media_properties
-* `DURATION` : length of video in milliseconds
-* `FPS` : frames per second (averaged for variable frame rate video)
-
-MPFImageJob.media_properties
-* `ROTATION` : 0, 90, 180, or 270 degrees
-* `HORIZONTAL_FLIP` : TRUE if the image is mirrored across the Y-axis; FALSE otherwise
-* `EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8
-
-MPFAudioJob.media_properties
-* `DURATION` : length of audio file in milliseconds
-
 
 #### MPFDetectionError
 
