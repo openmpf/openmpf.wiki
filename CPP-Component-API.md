@@ -23,8 +23,8 @@
 		- [MPFDetectionComponent Member Functions](#mpfdetectioncomponent-member-functions)
 			- [Supports(MPFDetectionDataType)](#supportsmpfdetectiondatatype)
 			- [GetDetectionType()](#getdetectiontype)
-			- [GetDetections(MPFVideoJob …)](#getdetectionsmpfvideojob)
 			- [GetDetections(MPFImageJob …)](#getdetectionsmpfimagejob)
+			- [GetDetections(MPFVideoJob …)](#getdetectionsmpfvideojob)
 			- [GetDetections(MPFAudioJob …)](#getdetectionsmpfaudiojob)
 		- [MPFDetectionComponent Data Structures](#mpfdetectioncomponent-data-structures)
 			- [MPFJob](#mpfjob)
@@ -296,6 +296,28 @@ string SampleComponent::GetDetectionType() {
 }
 ```
 
+#### GetDetections(MPFImageJob …)
+
+Used to detect objects in image files. The MPFImageJob structure contains the data_uri specifying the location of the image file.
+
+* Function Definition:
+`MPFDetectionError GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations)`
+* Parameters:
+
+| Parameter  | Data Type  | Description  |
+|---|---|---|
+|  job | `const MPFImageJob &`  |   |
+|  locations | `vector<MPFImageLocation>`  | The `MPFImageLocation` data for each detected object   |
+
+* Returns: MPFDetectionError
+* Example:
+```C++
+MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations) {
+    //Parse job
+    //Generate tracks
+    return MPF_DETECTION_SUCCESS;
+}
+```
 
 #### GetDetections(MPFVideoJob …)
 
@@ -320,29 +342,6 @@ MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<
 }
 ```
 
-#### GetDetections(MPFImageJob …)
-
-Used to detect objects in image files. The MPFImageJob structure contains the data_uri specifying the location of the image file.
-
-* Function Definition:
-`MPFDetectionError GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations)`
-* Parameters:
-
-| Parameter  | Data Type  | Description  |
-|---|---|---|
-|  job | `const MPFImageJob &`  |   |
-|  locations | `vector<MPFImageLocation>`  | The `MPFImageLocation` data for each detected object   |
-
-* Returns: MPFDetectionError
-* Example:
-```C++
-MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations) {
-    //Parse job
-    //Generate tracks
-    return MPF_DETECTION_SUCCESS;
-}
-```
-
 #### GetDetections(MPFAudioJob …)
 
 Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
@@ -355,7 +354,6 @@ Used to detect objects in audio files. The MPFAudioJob structure contains the da
 |---|---|---|
 | job  | `const MPFAudioJob &`  |   |
 | tracks  | `vector<MPFAudioTrack>`  |   |
-|   |   |   |
 
 * Returns: `MPFDetectionError`
 * Example:
@@ -388,21 +386,22 @@ Structure containing data used for detection of objects.
 * Constructor:
 
 ```
-MPFJob(const string &job_name, const string &data_uri,
-        const Properties &job_properties, const Properties media_properties)
+MPFJob(
+  const string &job_name,
+  const string &data_uri,
+  const Properties &job_properties,
+  const Properties media_properties)
 ```
 
 * Members:
-<a name="job-name"></a>
-<a name="data-uri"></a>
-<a name="job-properties"></a>
-<a name="media-properties"></a>
+
+
 | Member  | Data Type  | Description  |
 |---|---|---|
-|  job_name | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
-| data_uri  | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
-| job_properties | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
-| media_properties  | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
+|  job_name <a name="job-name"></a> | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
+| data_uri <a name="data-uri"></a> | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
+| job_properties <a name="job-properties"></a> | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
+| media_properties <a name="media-properties"></a> | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
 
 > **EXAMPLE - Using job_properties**: A component that detects text may add an entry to the job_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
 
@@ -414,8 +413,11 @@ Structure containing data used for detection of objects in image files.
 
 * Constructor:
 ```
- MPFImageJob(const string &job_name, const string &data_uri,
-        const Properties &job_properties, const Properties &media_properties)
+ MPFImageJob(
+   const string &job_name,
+   const string &data_uri,
+   const Properties &job_properties,
+   const Properties &media_properties)
 ```
 * Members:
 
