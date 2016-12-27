@@ -1,11 +1,13 @@
-> **NOTE**: This section is a work in progress. Please check back regularly for updates.
-
 > **NOTICE:** This software (or technical data) was produced for the U.S. Government under contract, and is subject to the Rights in Data-General Clause 52.227-14, Alt. IV (DEC 2007). Copyright 2016 The MITRE Corporation. All Rights Reserved.
+
+
+> **NOTE**: This section is a work in progress. Please check back regularly for updates.
 
 # Table of Contents
 
 <!-- toc -->
 
+- [Table of Contents](#table-of-contents)
 - [C++ Component API Overview](#c-component-api-overview)
 	- [How Components Integrate into OpenMPF](#how-components-integrate-into-openmpf)
 	- [Getting Started](#getting-started)
@@ -32,8 +34,8 @@
 			- [MPFImageLocation](#mpfimagelocation)
 			- [MPFVideoTrack](#mpfvideotrack)
 			- [MPFAudioTrack](#mpfaudiotrack)
+		- [MPFDetectionComponent Members](#mpfdetectioncomponent-members)
 			- [Job and Media Properties](#job-and-media-properties)
-			- [Detection Properties](#detection-properties)
 			- [MPFDetectionError](#mpfdetectionerror)
 - [C++ Component Build Environment](#c-component-build-environment)
 - [Component Development Best Practices](#component-development-best-practices)
@@ -344,9 +346,7 @@ MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<
 
 #### GetDetections(MPFAudioJob …)
 
-Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Future capabilities may allow for segmentation of audio files. See Section 2.3.2.1 for descriptions of job_properties and job_name.
-
-The component must look for detections across the entire time segment. The GetDetections(MPFAudioJob …) function must populate a vector of MPFAudioTrack structures, one for each track found in the audio file. The start and stop times in the MPFAudioTrack structure are the first and last times in which the object was detected, inclusive. MPFAudioTracks also have a confidence field and detection_properties map. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For example, a speech detection component may add an entry to the map where the key is TRANSCRIPTION and the value is a string representing the text found in the audio segment. For best practice, keys should be in all caps.
+Used to detect objects in audio files. The MPFAudioJob structure contains the data_uri specifying the location of the audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Function Definition:
 `MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)`
@@ -399,8 +399,11 @@ MPFJob(const string &job_name, const string &data_uri,
 |---|---|---|
 |  job_name | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
 | data_uri  | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
-| job_properties  | const Properties  | Contains a map of <`string`,`string`> which represents the property name and the property value.   |
-| media_properties  | const Properties  | Contains a map of metadata about the media associated with the job.   |
+| <a name="job-properties"></a>job_properties | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
+| <a name="media-properties"></a>media_properties  | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
+
+
+> **EXAMPLE - Using job_properties**: A component that detects text may add an entry to the job_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
 
 
 #### MPFImageJob
@@ -431,8 +434,9 @@ MPFVideoJob(const string &job_name, const string &data_uri,
 | Member  | Data Type  | Description  |
 |---|---|---|
 |  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
-| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections. |
-Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0.
+| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections.|
+| job_properties | const Properties | [See MPFJob.job_properties](#job_properties) |
+
 
 >**IMPORTANT:** For frame intervals greater than 1, the component must look for detections starting with the first frame, and then skip frames as specified by the frame interval, until or before it reaches the stop frame. For example, given a start frame of 0, a stop frame of 99, and a frame interval of 2, then the detection component must look for objects in frames numbered 0, 2, 4, 6, ..., 98.
 
@@ -520,12 +524,10 @@ MPFAudioTrack(int start, int stop, float confidence = -1,const Properties &detec
 | confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
 | detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
+### MPFDetectionComponent Members
+
 #### Job and Media Properties
-The job_properties map contains a`string` representing the property name and the a `string` representing the property value. These names correspond to the property names specified in the component registration file described in "Installing and Registering a Component"<TODO>. The values are determined when the user creates the job’s pipeline through the WFM.
 
-Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value.
-
-Furthermore, each job is given a media_properties map that contains metadata about the media associated with the job. The number and kind of entries in the map vary depending on the job type:
 
 MPFVideoJob.media_properties
 * `DURATION` : length of video in milliseconds
@@ -539,17 +541,13 @@ MPFImageJob.media_properties
 MPFAudioJob.media_properties
 * `DURATION` : length of audio file in milliseconds
 
-#### Detection Properties
-The `detection_properties` map may be used by a component to specify information about the detected object. For example, a component that detects text may add an entry to this map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment. There is no restriction on the keys or the number of entries that can be added to this map. For best practice, keys should be in all caps.
-
-Each `MPFImageLocation` structure represents the location of a single detection object in a single video frame or image. The `x_upper_left` and `y_upper_left` fields indicate the location, in pixels, of the upper left corner of the bounding box. The width and height fields indicate the width and height of the bounding box in pixels. MPFImageLocations also have a confidence field and `detection_properties` map. For video frames, the number of the frame in which the object was detected is used as the key for the associated `MPFImageLocation` value in the `frame_locations` map of the `MPFVideoTrack`. For some tracks, it is possible that the object was not detected in every single frame between the track start frame and track stop frame.
 
 #### MPFDetectionError
 
 Enum used to indicate the status of a `GetDetections` call. A component is not required to support all error types .
 
 |  ENUM  |   Description  |
-|---|---|---|
+|---|---|
 | MPF_DETECTION_SUCCESS  |  |
 | MPF_OTHER_DETECTION_ERROR_TYPE |  |
 | MPF_DETECTION_NOT_INITIALIZED |  |
