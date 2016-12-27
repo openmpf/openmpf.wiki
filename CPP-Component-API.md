@@ -40,6 +40,7 @@
 - [Component Development Best Practices](#component-development-best-practices)
 	- [Single-threaded Operation](#single-threaded-operation)
 	- [Stateless Behavior](#stateless-behavior)
+	- [Component Directory Structure](#component-directory-structure)
 	- [Logging](#logging)
 
 <!-- tocstop -->
@@ -231,7 +232,8 @@ The deleter macro creates the factory function that the Component Executable wil
 **Example:**
 
 ```C++
-MPF_COMPONENT_CREATOR(ComponentNameHere); //Do not put the TypeName/Class Name in quotes
+//Note: Do not put the TypeName/Class Name in quotes
+MPF_COMPONENT_CREATOR(ComponentNameHere);
 MPF_COMPONENT_DELETER();
 ```
 
@@ -243,6 +245,7 @@ The [`MPFDetectionComponent`](#mpfdetectioncomponent-api) class is the abstract 
 
 
 **Component Adapters:**
+
 As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
 
 >**Component Adapters Sample Use Case - Using Adaptors to Provide Simple Image and Video Handling:**
@@ -608,5 +611,54 @@ Implementations are encouraged to operate in single-threaded mode. OpenMPF will 
 ## Stateless Behavior
 OpenMPF components should be stateless in operation and give identical output for a provided input.
 
+## Component Directory Structure
+It is recommended that C++ components follow the following directory structure:
+
+```
+componentName/
+  config/
+    //Logging and other component-specific configuration
+  descriptor/
+    componentName.json
+  lib/
+    libComponentName.so //Compiled component library
+```  
+
+
 ## Logging
-TODO
+
+It is recommended to use [Apache log4cxx](https://logging.apache.org/log4cxx/) for OpenMPF Component logging. Multiple instances of the same component can log to the same file. Logging content can span multiple lines.
+
+Log files should be output to:
+`${MPF_LOG_PATH}/${THIS_MPF_NODE}/log/<componentName>.log`
+
+Each log statement must take the form:
+`DATE TIME LEVEL CONTENT`
+
+ The following log LEVELs are supported:
+ `FATAL, ERROR, WARN,  INFO,  DEBUG, TRACE`.
+
+For example:
+`2016-02-09 13:42:42,341 INFO - Starting sample-component: [  OK  ]`
+
+The following configuration can be used to match the format of other OpenMPF logs:
+
+```xml
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+
+  <!-- Output the log message to log file-->
+  <appender name="SAMPLECOMPONENT-FILE" class="org.apache.log4j.DailyRollingFileAppender">
+    <param name="file" value="${MPF_LOG_PATH}/${THIS_MPF_NODE}/log/<componentName>.log" />
+    <param name="DatePattern" value="'.'yyyy-MM-dd" />
+    <layout class="org.apache.log4j.PatternLayout">
+      <param name="ConversionPattern" value="%d %p [%t] %c{36}:%L - %m%n" />
+    </layout>
+  </appender>
+
+  <logger name= "SampleComponent" additivity="false">
+    <level value="INFO"/>
+    <appender-ref ref="SAMPLECOMPONENT-FILE"/>
+  </logger>
+
+ </log4j:configuration>
+```
