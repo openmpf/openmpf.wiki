@@ -4,7 +4,6 @@
 
 <!-- toc -->
 
-- [Table of Contents](#table-of-contents)
 - [C++ Component API Overview](#c-component-api-overview)
 	- [How Components Integrate into OpenMPF](#how-components-integrate-into-openmpf)
 	- [Getting Started](#getting-started)
@@ -89,12 +88,14 @@ To develop a component, you will be required to extend [`MPFDetectionComponent`]
 * [`GetDetections(MPFAudioJob …)`](#getdetectionsmpfaudiojob-)
 * [`GetDetections(MPFImageJob …)`](#getdetectionsmpfimagejob-)
 
-
 >**IMPORTANT:** Each detection component must implement all of the `GetDetections()` functions or extend from a superclass which provides implementations for them.
 >
 >If your component does not support a particular datatype, it should simply:
 >`return MPF_UNSUPPORTED_DATA_TYPE;`
 
+
+**Utility Classes:**
+For convenience, the OpenMPF provides the `MPFImageReader` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
 
 # API Specification
 
@@ -130,7 +131,8 @@ The [`MPFComponent`](#mpfcomponent-api) class is the abstract base class utilize
 The component should perform all initialization operations in the `Init` member function.
 `Init` will be called once by the OpenMPF Component Executable before any other member functions.
 
-* Function Definition: `bool Init()`
+* Function Definition:
+`bool Init()`
 * Parameters: none
 * Returns: (bool) Return true if initialization is successful, otherwise return false.
 * Example:
@@ -154,7 +156,8 @@ The component should perform all shutdown operations in the `Close` member funct
 
 This method is called before the component instance is deleted (see [Component Factory Functions](https://github.com/openmpf/openmpf/wiki/CPP-Component-API/_edit#c-detection-component-factory-functions)).
 
-* Function Definition: `bool Close()`
+* Function Definition:
+`bool Close()`
 * Parameters: none
 * Returns: (bool) Return true if successful, otherwise return false.
 * Example:
@@ -184,9 +187,10 @@ MPFComponentType SampleComponent::GetComponentType() {
 
 Returns the value of the private `run_directory` data member which contains the full path of the parent folder above where the component was installed.
 
-* Function Definition: `string GetRunDirectory()`
+* Function Definition:
+`string GetRunDirectory()`
 * Parameters: none
-* Returns: (string) Full path of the directory in which the component was installed
+* Returns: (string) Full path of the parent folder above where the component was installed.
 * Example:
 ```C++
 string run_dir = GetRunDirectory();
@@ -197,16 +201,18 @@ string logconfig_file = config_path + "/Log4cxxConfig.xml";
 
 ### SetRunDirectory(string)
 
-Allows the user to override the value of the private `run_directory` data member which contains the full path name of the directory in which the component was installed.
+Sets the value of the private `run_directory` data member which contains the full path of the parent folder above where the component was installed.
 
-* Function Definition: `void SetRunDirectory(const string &run_dir)`
+* Function Definition:
+`void SetRunDirectory(const string &run_dir)`
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
 |---|---|---|
-| run_dir  | const string &  |   |
+| run_dir  | const string &  | Full path of the parent folder above where the component was installed. |
 * Returns: void
-* Example:
+
+>**IMPORTANT:** `SetRunDirectory` is called by the Component Executable to set the correct path. It is not necessary to call this function in your component implementation.
 
 ### C++ Detection Component Factory Functions
 Every detection component must include the following macros in its implementation:
@@ -229,6 +235,8 @@ MPF_COMPONENT_DELETER();
 ## MPFDetectionComponent API
 
 The [`MPFDetectionComponent`](#mpfdetectioncomponent-api) class is the abstract class utilized by all MPF detection components. This class provides functions for developers to integrate detection logic into OpenMPF.
+
+[**See the latest source here.**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
 
 
 **Component Adapters:**
@@ -270,7 +278,7 @@ bool SampleComponent::Supports(MPFDetectionDataType data_type) {
 Returns the type of object detected by the component.
 
 * Function Definition:
-`bool Supports(MPFDetectionDataType data_type)`
+`string GetDetectionType()`
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
@@ -280,7 +288,7 @@ Returns the type of object detected by the component.
 * Returns: (string) The type of object detected by the component. Should be in all CAPS. Examples include: `FACE`, `MOTION`, `PERSON`, `SPEECH`, `CLASS` (for object classification), or `TEXT`.
 * Example:
 ```C++
-std::string SampleComponent::GetDetectionType() {
+string SampleComponent::GetDetectionType() {
     return "FACE";
 }
 ```
@@ -313,7 +321,8 @@ MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<
 
 Used to detect objects in image files. The MPFImageJob structure contains the data_uri specifying the location of the image file.
 
-* Function Definition: `MPFDetectionError GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations)`
+* Function Definition:
+`MPFDetectionError GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations)`
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
@@ -356,12 +365,6 @@ MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &t
     return MPF_DETECTION_SUCCESS;
 }
 ```
-
-
->**Note on Utility Classes:**
-For convenience, the OpenMPF Component API provides the MPFImageReader and MPFVideoCapture utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
-
-[**See the latest source here.**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
 
 ### MPFDetectionComponent Data Structures
 
