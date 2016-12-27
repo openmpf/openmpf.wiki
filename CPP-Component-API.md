@@ -1,9 +1,10 @@
 >**NOTE**: This section is a work in progress. Please check back regularly for updates.
 
-# C++ Component API Overview
+# Table of Contents
 
 <!-- toc -->
 
+- [Table of Contents](#table-of-contents)
 - [C++ Component API Overview](#c-component-api-overview)
 	- [How Components Integrate into OpenMPF](#how-components-integrate-into-openmpf)
 	- [Getting Started](#getting-started)
@@ -14,8 +15,8 @@
 		- [GetComponentType()](#getcomponenttype)
 		- [GetRunDirectory()](#getrundirectory)
 		- [SetRunDirectory(string)](#setrundirectorystring)
+		- [C++ Detection Component Factory Functions](#c-detection-component-factory-functions)
 	- [MPFDetectionComponent API](#mpfdetectioncomponent-api)
-		- [Component Adapters](#component-adapters)
 		- [MPFDetectionComponent Member Functions](#mpfdetectioncomponent-member-functions)
 			- [Supports(MPFDetectionDataType)](#supportsmpfdetectiondatatype)
 			- [GetDetectionType()](#getdetectiontype)
@@ -31,18 +32,17 @@
 			- [MPFVideoTrack](#mpfvideotrack)
 			- [MPFAudioTrack](#mpfaudiotrack)
 			- [Job and Media Properties](#job-and-media-properties)
-	- [MPFDetectionError](#mpfdetectionerror)
-		- [MPFVideoJob](#mpfvideojob-1)
-		- [Detection Properties](#detection-properties)
-	- [C++ Detection Component Factory Functions](#c-detection-component-factory-functions)
-		- [Example](#example)
-- [C++ Component Build Operating System, Compilation, and Linking Environment](#c-component-build-operating-system-compilation-and-linking-environment)
+			- [Detection Properties](#detection-properties)
+			- [MPFDetectionError](#mpfdetectionerror)
+- [C++ Component Build Environment](#c-component-build-environment)
 - [Component Development Best Practices](#component-development-best-practices)
 	- [Single-threaded Operation](#single-threaded-operation)
 	- [Stateless Behavior](#stateless-behavior)
 	- [Logging](#logging)
 
 <!-- tocstop -->
+
+# C++ Component API Overview
 
 The OpenMPF C++ Component API provides the ability for developers to integrate custom components into OpenMPF.
 This API can be utilized to develop components which provide:
@@ -136,9 +136,14 @@ The component should perform all initialization operations in the `Init` member 
 * Example:
 ```C++
 bool SampleComponent::Init() {
-    // Setup logger
-    // Load data models, etc.
-    return true;
+  //Get Component Paths
+  string run_dir = GetRunDirectory();
+  string plugin_path = run_dir + "/SampleComponent";
+  string config_path = plugin_path + "/config";
+
+  // Setup logger,Load data models, etc.
+
+  return true;
 }
 ```
 
@@ -177,12 +182,18 @@ MPFComponentType SampleComponent::GetComponentType() {
 
 ### GetRunDirectory()
 
-Returns the value of the private `run_directory` data member which contains the full path name of the directory in which the component was installed.
+Returns the value of the private `run_directory` data member which contains the full path of the parent folder above where the component was installed.
 
 * Function Definition: `string GetRunDirectory()`
 * Parameters: none
 * Returns: (string) Full path of the directory in which the component was installed
-
+* Example:
+```C++
+string run_dir = GetRunDirectory();
+string plugin_path = run_dir + "/SampleComponent";
+string config_path = plugin_path + "/config";
+string logconfig_file = config_path + "/Log4cxxConfig.xml";
+```
 
 ### SetRunDirectory(string)
 
@@ -197,12 +208,30 @@ Allows the user to override the value of the private `run_directory` data member
 * Returns: void
 * Example:
 
+### C++ Detection Component Factory Functions
+Every detection component must include the following macros in its implementation:
+
+`MPF_COMPONENT_CREATOR(TYPENAME);`
+
+`MPF_COMPONENT_DELETER();`
+
+The creator macro takes the `TYPENAME` of the detection component (for example, “HelloWorldComponent”). This macro creates the factory function that the OpenMPF Component Executable will call in order to instantiate the detection component. The creation function is called once, to obtain an instance of the component, after the component library has been loaded into memory.
+
+The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file.
+
+**Example:**
+
+```C++
+MPF_COMPONENT_CREATOR(ComponentNameHere); //Do not put the TypeName/Class Name in quotes
+MPF_COMPONENT_DELETER();
+```
+
 ## MPFDetectionComponent API
 
 The [`MPFDetectionComponent`](#mpfdetectioncomponent-api) class is the abstract class utilized by all MPF detection components. This class provides functions for developers to integrate detection logic into OpenMPF.
 
 
-### Component Adapters
+**Component Adapters:**
 As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
 
 >**Component Adapters Sample Use Case - Using Adaptors to Provide Simple Image and Video Handling:**
@@ -336,6 +365,18 @@ For convenience, the OpenMPF Component API provides the MPFImageReader and MPFVi
 
 ### MPFDetectionComponent Data Structures
 
+The `MPFDetectionComponent` data structures are broken down into those which contain details about a specific job (work unit):
+* [`MPFJob`](#mpfjob)
+* [`MPFImageJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
+* [`MPFVideoJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
+* [`MPFAudioJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
+
+And those which contain details about a components detection results:
+
+* [`MPFImageLocation`](#mpfimagelocation)
+* [`MPFVideoTrack`](#mpfvideotrack)
+* [`MPFAudioTrack`](#mpfaudiotrack)
+
 #### MPFJob
 
 Structure containing data used for detection of objects.
@@ -387,6 +428,9 @@ MPFVideoJob(const string &job_name, const string &data_uri,
 |  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
 | stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections. |
 Note: The component must look for detections in every frame starting from start_frame and ending with stop_frame, unless a frame interval greater than 1 is provided in the job_properties map. The first frame in the video is defined to be frame number 0.
+
+>**IMPORTANT:** For frame intervals greater than 1, the component must look for detections starting with the first frame, and then skip frames as specified by the frame interval, until or before it reaches the stop frame. For example, given a start frame of 0, a stop frame of 99, and a frame interval of 2, then the detection component must look for objects in frames numbered 0, 2, 4, 6, ..., 98.
+
 
 #### MPFAudioJob
 Extends [`MPFJob`](#mpfjob)
@@ -490,8 +534,12 @@ MPFImageJob.media_properties
 MPFAudioJob.media_properties
 * `DURATION` : length of audio file in milliseconds
 
+#### Detection Properties
+The `detection_properties` map may be used by a component to specify information about the detected object. For example, a component that detects text may add an entry to this map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment. There is no restriction on the keys or the number of entries that can be added to this map. For best practice, keys should be in all caps.
 
-## MPFDetectionError
+Each `MPFImageLocation` structure represents the location of a single detection object in a single video frame or image. The `x_upper_left` and `y_upper_left` fields indicate the location, in pixels, of the upper left corner of the bounding box. The width and height fields indicate the width and height of the bounding box in pixels. MPFImageLocations also have a confidence field and `detection_properties` map. For video frames, the number of the frame in which the object was detected is used as the key for the associated `MPFImageLocation` value in the `frame_locations` map of the `MPFVideoTrack`. For some tracks, it is possible that the object was not detected in every single frame between the track start frame and track stop frame.
+
+#### MPFDetectionError
 
 Enum used to indicate the status of a `GetDetections` call. A component is not required to support all error types .
 
@@ -521,37 +569,7 @@ Enum used to indicate the status of a `GetDetections` call. A component is not r
 | MPF_INVALID_ROTATION |  |
 | MPF_MEMORY_ALLOCATION_FAILED |  |
 
-### MPFVideoJob
-The Component receives an `MPFVideoJob` structure that contains the `data_uri` specifying the location of the video file. The structure also contains `start_frame` and `stop_frame`, which indicate the frame numbers corresponding to the segment of the video that should be processed to look for detections. The first frame in the video is defined to be frame number 0. The component must look for detections in every frame starting from `start_frame` and ending with `stop_frame`, unless a frame interval greater than 1 is provided in the `job_properties` map.
-
-For frame intervals greater than 1, the component must look for detections starting with the first frame, and then skip frames as specified by the frame interval, until or before it reaches the stop frame. For example, given a start frame of 0, a stop frame of 99, and a frame interval of 2, then the detection component must look for objects in frames numbered 0, 2, 4, 6, ..., 98.
-
-The `GetDetections(MPFVideoJob …)` function must populate a vector of `MPFVideoTrack` structures, one for each track found in the video. The `MPFVideoTrack` structure specifies the start and stop frame number of a tracked object and a map of frame numbers to `MPFImageLocation` structures. The start and stop frames in the `MPFVideoTrack` structure are the first and last frames in which the object was detected, inclusive. The confidence field is a float that represents the "quality" of the detection. The value of this field should range between 0.0 and 1.0, with higher quality detections being given a higher confidence value. If the component is unable to supply a confidence value, it should return -1.0.
-
-### Detection Properties
-The `detection_properties` map may be used by a component to specify information about the detected object. For example, a component that detects text may add an entry to this map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment. There is no restriction on the keys or the number of entries that can be added to this map. For best practice, keys should be in all caps.
-
-Each `MPFImageLocation` structure represents the location of a single detection object in a single video frame or image. The `x_upper_left` and `y_upper_left` fields indicate the location, in pixels, of the upper left corner of the bounding box. The width and height fields indicate the width and height of the bounding box in pixels. MPFImageLocations also have a confidence field and `detection_properties` map. For video frames, the number of the frame in which the object was detected is used as the key for the associated `MPFImageLocation` value in the `frame_locations` map of the `MPFVideoTrack`. For some tracks, it is possible that the object was not detected in every single frame between the track start frame and track stop frame.
-
-## C++ Detection Component Factory Functions
-Every detection component must include the following macros in its implementation:
-
-`MPF_COMPONENT_CREATOR(TYPENAME);`
-
-`MPF_COMPONENT_DELETER();`
-
-The creator macro takes the `TYPENAME` of the detection component (for example, “HelloWorldComponent”). This macro creates the factory function that the OpenMPF Component Executable will call in order to instantiate the detection component. The creation function is called once, to obtain an instance of the component, after the component library has been loaded into memory.
-
-The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file.
-
-### Example
-
-```C++
-MPF_COMPONENT_CREATOR(ComponentNameHere); //Do not put the TypeName/Class Name in quotes
-MPF_COMPONENT_DELETER();
-```
-
-# C++ Component Build Operating System, Compilation, and Linking Environment
+# C++ Component Build Environment
 A C++ component library must be built for the same C++ compiler and Linux version that is used by the MPF Component Executable. This is to ensure compatibility between the executable and the library functions at the Application Binary Interface (ABI) level. At this writing, the MPF runs on CentOS 7.2-1511 (kernel version 3.10.0-327), and the MPF C++ component executable is built with g++ (GCC) 4.8.5 20150623 (Red Hat 4.8.5-4).
 
 Components should be supplied as a tar file, which includes not only the component library, but any other libraries or files needed for execution. This includes all other non-standard libraries used by the component (aside from the standard Linux and C++ libraries), and any configuration or data files.
