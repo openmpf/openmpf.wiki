@@ -71,7 +71,7 @@ component->Init()
 while(true) {
   job = ReceiveJob()
   if(component->Supports(job.data_type))
-    detection_engine->GetDetections(...)
+    component->GetDetections(...)
 }
 component->Close()
 ```
