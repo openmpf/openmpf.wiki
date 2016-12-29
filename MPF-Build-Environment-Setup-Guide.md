@@ -2,15 +2,11 @@
 
 # General Information
 
-The Media Processing Framework (MPF) software is distributed to interested parties as a raw source code package. This is to avoid any potential licensing issues that may arise from distributing a pre-compiled executable that is linked to dependencies that are licensed under a copyleft license or have patent restrictions. Generally, it is acceptable build and execute software with these dependencies for non-commercial in-house use.
-
-By distributing the MPF software as raw source code the development team is able to keep most of the software clean from copyleft and patent issues so that it can be published under a more open Apache license and freely distributed to interested parties.
+The Media Processing Framework (MPF) software is distributed as a raw source code package. The reason for this methodology is to allow for publishing under the Apache license to support broad utilization and use-cases. Several of the underlying dependencies can be compiled in ways that introduce copyleft licenses or patent restrictions. Thus, this approach allows the MPF to be built for a variety of use cases and in the general sense, utilized readily for non-commercial in-house use.
 
 > **IMPORTANT:** It is the responsibility of the end users who follow this guide, and otherwise build the MPF software to create an executable, to abide by all of the non-commercial and re-distribution restrictions imposed by the dependencies that the MPF software uses. Building the MPF and linking in these dependencies at build time or run time results in creating a derivative work under the terms of the GNU General Public License. Refer to the About page within the MPF for more information about these dependencies.
 
-In general, it is only acceptable to use and distribute the executable form of the MPF "in house", which is loosely defined as internally with an organization. The MPF should only be distributed to third parties in raw source code form and those parties will be responsible for creating their own executable.
-
-This guide provides comprehensive instructions for setting up a build environment and generating an MPF deployment package that contains the executable form of the software. This package is self-contained so that it can be installed on a minimal CentOS 7 system without Internet connectivity. This package can be freely distributed and installed in-house, but not distributed to third parties.
+This guide provides comprehensive instructions for setting up a build environment and generating an MPF deployment package that contains the executable form of the software. This package is self-contained so that it can be installed on a minimal CentOS 7 system without Internet connectivity.
 
 # Set Up the Minimal CentOS 7 VM
 
@@ -18,16 +14,17 @@ The following instructions are for setting up a VM for building an MPF deploymen
 
 - This guide assumes a starting point of CentOS 7 with a minimal installation.
 - At the time of writing this, the available minimal .iso file is CentOS-7-x86_64-Minimal-1511.iso. It should be downloaded from <https://www.centos.org/download/> prior to starting these steps.
-- Oracle Virtual Box 5.0.20-106931 is used as the virtualization platform. Another platform such as VMware or a physical system can be used but are not supported.
+- Oracle Virtual Box 5.0.20-106931 is used as the virtualization platform. Another platform such as VMware or a physical system can be used but are not explicitly tested.
 
+>**NOTE:** You may need to utilize different parameters to suit your operating environment, these parameters utilized for MPF test and build environments.
 
 1. Create a new VM with these settings:
     - **Name**: ’MPF Build’. (This guide assumes the name ‘MPF Build’, but any name can be used.)
     - **Type**: Linux
     - **Version**: Red Hat (64-bit)
 
-2. The recommended minimum virtual system specifications are:
-    - **Memory**: 8192MB
+2. The recommended minimum virtual system specifications tested at are:
+    - **Memory**: 8192MB 
     - **CPU**: 4
     - **Disk**: 40GB on a SSD.
 
@@ -839,7 +836,7 @@ INFO: Server startup in 39030 ms
 
 After startup, the workflow-manager will be available at <http://localhost:8080/workflow-manager>. Connect to this URL with FireFox. Chrome is also supported, but is not pre-installed on the VM.
 
-If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [MPF User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [MPF Admain Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
+If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [MPF User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [MPF Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
 
 > **NOTE:** Through the use of port forwarding, the workflow-manager can also be accessed from your guest operating system. Please see the Virtual Box documentation <https://www.virtualbox.org/manual/ch06.html#natforward> for configuring port forwarding.
 
@@ -1287,7 +1284,3 @@ When developing for the MPF, you may find the following collaboration and contin
 **Jenkins**
 
 <https://jenkins.io>
-
-**Phabricator**
-
-<https://www.phacility.com/phabricator>
