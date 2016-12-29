@@ -632,14 +632,17 @@ It is recommended to use [Apache log4cxx](https://logging.apache.org/log4cxx/) f
 Log files should be output to:
 `${MPF_LOG_PATH}/${THIS_MPF_NODE}/log/<componentName>.log`
 
-Each log statement must take the form:
-`DATE TIME LEVEL CONTENT`
+
 
  The following log LEVELs are supported:
  `FATAL, ERROR, WARN,  INFO,  DEBUG, TRACE`.
 
+Each log statement must take the form:
+`DATE TIME LEVEL CONTENT`
+
 For example:
 `2016-02-09 13:42:42,341 INFO - Starting sample-component: [  OK  ]`
+ 
 
 The following configuration can be used to match the format of other OpenMPF logs:
 
