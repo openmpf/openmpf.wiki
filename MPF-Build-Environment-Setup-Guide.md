@@ -159,7 +159,7 @@ The following RPM packages will need to be downloaded and installed. Use of the 
 
 ## Binary Packages
 
-> **NOTE:** If your environment is behind a proxy server that performs SSL inspection, please read the appendix section **SSL Inspection** before continuing.
+> **NOTE:** If your environment is behind a proxy server that performs SSL inspection, please read the appendix section **[SSL Inspection](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#ssl-inspection)** before continuing.
 
 The following binary packages will need to be downloaded and installed:
 
@@ -705,7 +705,7 @@ Some Maven dependencies needed for the MPF were not publicly available at the ti
 
 # Building and Packaging the MPF
 
-> **IMPORTANT:** The `CreateCustomPackage.pl` script used in this section assumes dependency packages needed for deployment are present in their correct location under `/mpfdata/ansible/install/repo/`. For a list of dependencies required for a standard MPF package, please see the appendix section **Third-party RPMs, tars, and Python Pip packages included with an MPF Package**.
+> **IMPORTANT:** The `CreateCustomPackage.pl` script used in this section assumes dependency packages needed for deployment are present in their correct location under `/mpfdata/ansible/install/repo/`. For a list of dependencies required for a standard MPF package, please see the appendix section **[Third-party RPMs, tars, and Python Pip packages included with an MPF Package](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#third-party-rpms-tars-and-python-pip-packages-included-with-an-mpf-package)**.
 
 The MPF uses Apache Maven to automate software builds. The `mvn` commands in this guide are assumed to be run at the command line.
 
@@ -1030,7 +1030,7 @@ Alternatively, if adding certificates is not an option or difficulties are encou
 
 # Third-party RPMs, Tars, and Python Pip packages included with an MPF Package
 
-As with the MPF Build VM, the MPF deployment package is targeted for a minimal install of CentOS 7. The **Package Lists** section below lists required third-party dependencies that are packaged with the MPF installation files by the `CreateCustomPackage.pl` script. Depending on which dependencies are already installed on your target system(s), some or all of these dependencies may not be needed. The script will only add the dependencies present in the `/mpfdata/ansible/install/repo/` directory to the package.
+As with the MPF Build VM, the MPF deployment package is targeted for a minimal install of CentOS 7. The **[Package Lists](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#package-lists)** section below lists required third-party dependencies that are packaged with the MPF installation files by the `CreateCustomPackage.pl` script. Depending on which dependencies are already installed on your target system(s), some or all of these dependencies may not be needed. The script will only add the dependencies present in the `/mpfdata/ansible/install/repo/` directory to the package.
 
 The following commands can be used to populate the dependency packages into the `/mpfdata/ansible/install/repo` directory:
 
