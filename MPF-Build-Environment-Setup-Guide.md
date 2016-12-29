@@ -35,7 +35,7 @@ The following instructions are for setting up a VM for building an MPF deploymen
 
 # Installing CentOS 7
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **Proxy Configuration** for instructions to configure the yum package manager before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)** for instructions to configure the yum package manager before continuing.
 
 1. Open the ‘Settings’ for the MPF Build VM.
 - Select the ‘Storage’ menu item.
@@ -105,7 +105,7 @@ The following instructions are for setting up a VM for building an MPF deploymen
 
 # Set Up the MPF Build Environment
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **Proxy Configuration** for instructions to configure the yum package manager before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure the yum package manager before continuing.
 
 At the time of writing, all URLs provided in this section were verified as working.
 
@@ -235,7 +235,7 @@ The following binary packages will need to be downloaded and installed:
 
 ## Building Dependencies
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **Proxy Configuration** for instructions to configure git before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure git before continuing.
 
 The following source packages will need to be downloaded, built, and installed:
 
@@ -755,7 +755,7 @@ Follow the instructions in the **Build the MPF Package** section below. Use the 
 
 ## Build the MPF Package
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **Proxy Configuration** for instructions to configure Maven before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Maven before continuing.
 
 1. Remove the development properties file:
     - `cd /home/mpf/mpf`
@@ -774,7 +774,7 @@ Follow the instructions in the **Build the MPF Package** section below. Use the 
 
 # (Optional) Testing the MPF
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **Proxy Configuration** for instructions to configure Firefox before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Firefox before continuing.
 
 Run these commands to build the MPF and run the integration tests:
 
@@ -803,7 +803,7 @@ Run these commands to build the MPF and run the integration tests:
 
 # (Optional) Building and running the web application
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **Proxy Configuration** for instructions to configure Firefox before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Firefox before continuing.
 
 Run these commands to build the MPF and launch the web application:
 
