@@ -325,8 +325,8 @@ MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<
 Used to detect objects in a video. Prior to being sent to the component, videos are split into logical "segment" of video data and each segment (containing a range of frames) is assigned to a different job. Components are not guaranteed to receive requests in any order. For example, the first request processed by a component might receive a request for frames 300-399 of a Video A, while the next request may cover frames 900-999 of a Video B.
 
 * Function Definition:
-```java
-MPFDetectionError getDetections(MPFVideoJob job, List<MPFVideoTrack> tracks);
+```c++
+MPFDetectionError getDetections(const MPFVideoJob &job, vector<MPFVideoTrack> tracks);
 ```
 * Parameters:
 
@@ -350,7 +350,9 @@ MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<
 Used to detect objects in audio files. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Function Definition:
-`MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)`
+```c++
+MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)
+```
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
@@ -388,7 +390,7 @@ Structure containing data used for detection of objects.
 
 * Constructor:
 
-```
+```c++
 MPFJob(
   const string &job_name,
   const string &data_uri,
@@ -404,7 +406,7 @@ MPFJob(
 |  job_name <a name="job-name"></a> | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
 | data_uri <a name="data-uri"></a> | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
 | job_properties <a name="job-properties"></a> | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
-| media_properties <a name="media-properties"></a> | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job's API description. |
+| media_properties <a name="media-properties"></a> | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job`s API description. |
 
 
 #### MPFImageJob
@@ -413,7 +415,7 @@ Extends [`MPFJob`](#mpfjob)
 Structure containing data used for detection of objects in image files.
 
 * Constructor:
-```
+```c++
  MPFImageJob(
    const string &job_name,
    const string &data_uri,
@@ -435,7 +437,7 @@ Extends [`MPFJob`](#mpfjob)
 Structure containing data used for detection of objects in video files.
 
 * Constructor:
-```
+```c++
 MPFVideoJob(
   const string &job_name,
   const string &data_uri,
@@ -466,7 +468,7 @@ Structure containing data used for detection of objects in video files.
 
 * Constructor:
 
-```
+```c++
 MPFAudioJob(
   const string &job_name,
   const string &data_uri,
@@ -493,7 +495,7 @@ Structure used to store the location of detected objects in an image.
 
 * Constructor:
 
-```
+```c++
 MPFImageLocation()
 MPFImageLocation(
   int x_left_upper,
@@ -523,7 +525,7 @@ Structure used to store the location of detected objects in an image.
 
 * Constructor:
 
-```
+```c++
 MPFVideoTrack()
 MPFVideoTrack(
   int start,
@@ -550,7 +552,7 @@ Structure used to store the location of detected objects in an image.
 
 * Constructor:
 
-```
+```c++
 MPFAudioTrack()
 MPFAudioTrack(
   int start,
