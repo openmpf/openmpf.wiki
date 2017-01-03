@@ -9,32 +9,33 @@
 
 - [Table of Contents](#table-of-contents)
 - [C++ Component API Overview](#c-component-api-overview)
-	- [Getting Started](#getting-started)
 	- [How Components Integrate into OpenMPF](#how-components-integrate-into-openmpf)
-- [API Specification](#api-specification)
-	- [MPFComponent API](#mpfcomponent-api)
+	- [Getting Started](#getting-started)
+- [OpenMPF API Specification](#openmpf-api-specification)
+	- [OpenMPF Component API](#openmpf-component-api)
 		- [Init()](#init)
 		- [Close()](#close)
 		- [GetComponentType()](#getcomponenttype)
 		- [GetRunDirectory()](#getrundirectory)
 		- [SetRunDirectory(string)](#setrundirectorystring)
-		- [C++ Detection Component Factory Functions](#c-detection-component-factory-functions)
-	- [MPFDetectionComponent API](#mpfdetectioncomponent-api)
-		- [MPFDetectionComponent Member Functions](#mpfdetectioncomponent-member-functions)
+		- [Component Factory Functions](#component-factory-functions)
+	- [OpenMPF Detection Component API](#openmpf-detection-component-api)
+		- [Detection Component Interface](#detection-component-interface)
 			- [Supports(MPFDetectionDataType)](#supportsmpfdetectiondatatype)
 			- [GetDetectionType()](#getdetectiontype)
 			- [GetDetections(MPFImageJob …)](#getdetectionsmpfimagejob)
 			- [GetDetections(MPFVideoJob …)](#getdetectionsmpfvideojob)
 			- [GetDetections(MPFAudioJob …)](#getdetectionsmpfaudiojob)
-		- [MPFDetectionComponent Data Structures](#mpfdetectioncomponent-data-structures)
+		- [Detection Job Data Structures](#detection-job-data-structures)
 			- [MPFJob](#mpfjob)
 			- [MPFImageJob](#mpfimagejob)
 			- [MPFVideoJob](#mpfvideojob)
 			- [MPFAudioJob](#mpfaudiojob)
+		- [Detection Job Result Classes](#detection-job-result-classes)
 			- [MPFImageLocation](#mpfimagelocation)
 			- [MPFVideoTrack](#mpfvideotrack)
 			- [MPFAudioTrack](#mpfaudiotrack)
-		- [MPFDetectionComponent Members](#mpfdetectioncomponent-members)
+		- [Enumeration Types](#enumeration-types)
 			- [MPFDetectionError](#mpfdetectionerror)
 - [C++ Component Build Environment](#c-component-build-environment)
 - [Component Development Best Practices](#component-development-best-practices)
@@ -47,90 +48,80 @@
 
 # C++ Component API Overview
 
-The OpenMPF C++ Component API provides the ability for developers to integrate custom components into OpenMPF.
+In OpenMPF, a **component** is a plugin that receives jobs (containing media), processes that  media, and returns results.
 
-Currently, this API can be utilized to develop *detection* components which provide:
+The OpenMPF Component API currently supports the development of **detection components**, which are used detect objects in image, video, or audio files.
+
+Using this API, detection components can be built to provide:
 * Detection (Localizing an object)
 * Tracking (Localizing an object across multiple frames)
 * Classification (Detecting the type of object and localizing that object)
 
-A developer implements a detection component by extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api).
-
-## Getting Started
-
-The quickest way to get started with the OpenMPF Component API is to review the OpenMPF *Hello World* Detection Component: [**here**](/openmpf/openmpf/tree/master/mpf_components/CPP/detection/hello)
-
-The only currently supported type of component is an OpenMPF *detection* component. To develop a detection component, you will be required to extend [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and implement the following member functions:
-
-* [`Init()`](#init)
-* [`Close()`](#close)
-* [`Supports(MPFDetectionDataType)`](#supportsmpfdetectiondatatype)
-* [`GetDetectionType()`](#getdetectiontype)
-* [`GetDetections(MPFVideoJob …)`](#getdetectionsmpfvideojob-)
-* [`GetDetections(MPFAudioJob …)`](#getdetectionsmpfaudiojob-)
-* [`GetDetections(MPFImageJob …)`](#getdetectionsmpfimagejob-)
-
->**IMPORTANT:** Each detection component must implement all of the `GetDetections()` functions or extend from a superclass which provides implementations for them.
->
->If your component does not support a particular datatype, it should simply:
->`return MPF_UNSUPPORTED_DATA_TYPE;`
-
-
-**Utility Classes:**
-For convenience, the OpenMPF provides the `MPFImageReader` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
-
-
 ## How Components Integrate into OpenMPF
 
-Components are integrated into OpenMPF through the use of  OpenMPF's *Component Executable* which components are linked against to service requests sent by OpenMPF.
+Components are integrated into OpenMPF through the use of OpenMPF's **Component Executable** which components are linked against to service requests sent by OpenMPF.
 
 A work unit in OpenMPF is referred to as a *job*.
 
-The *Component Executable*:
+The Component Executable:
 
 1. Receives and parses requests from OpenMPF jobs
 2. Invokes functions on the component to obtain detection results
 3. Populates and sends the respective responses to OpenMPF
 
-The basic psuedocode for the *Component Executable* is as follows:
+The basic psuedocode for the Component Executable is as follows:
 ```c++
 component->SetRunDirectory(...)
 component->Init()
 while(true) {
   job = ReceiveJob()
   if(component->Supports(job.data_type))
-    detection_engine->GetDetections(...)
+    component->GetDetections(...) //Component does the work here
 }
 component->Close()
 ```
 
-# API Specification
+## Getting Started
 
-The OpenMPF API consists of two Classes:
+The quickest way to get started with the OpenMPF Component API is to review the OpenMPF *Hello World* Detection Component: [**here**](/openmpf/openmpf/tree/master/mpf_components/CPP/detection/hello)
 
-* [`MPFComponent`](#mpfcomponent-api) - An abstract base class for components
-* [`MPFDetectionComponent`](#mpfdetectioncomponent-api) extends [`MPFComponent`](#mpfcomponent-api) - An abstract class that should be extended by all MPF detection components
+Detections components are implemented by extending [`MPFDetectionComponent`](#openmpf-detection-component-api).
 
-Contained within these classes are the following data structures which contain details about a specific job (work unit):
-* [`MPFJob`](#mpfjob)
+# OpenMPF API Specification
+
+The OpenMPF Component API consists of *Component Interfaces*; which provide interfaces and abstract classes for developing components; *Job Definitions*, which define the work to be performed by a component; and *Job Results*, which define the results generated by the component.
+
+**Component Interface**
+
+* [`MPFComponent`](#openmpf-component-api) - Abstract base class for components.
+
+**Detection Component Interface**
+* [`MPFDetectionComponent`](#openmpf-detection-component-api) extends [`MPFComponent`](#openmpf-component-api) - Abstract class that should be extended by all MPF detection components
+
+**Job Definitions**
+
+The following data structures which contain details about a specific job (work unit):
+
 * [`MPFImageJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
 * [`MPFVideoJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
 * [`MPFAudioJob`](#mpfjob) extends [`MPFJob`](#mpfjob)
 
-And the following data structures which contain details about a components detection results:
+**Job Results**
+
+The following classes define the results of a component's processing:
 
 * [`MPFImageLocation`](#mpfimagelocation)
 * [`MPFVideoTrack`](#mpfvideotrack)
 * [`MPFAudioTrack`](#mpfaudiotrack)
 
-Components must also include two [Component Factory Functions](#c-detection-component-factory-functions).
+Components must also include two [Component Factory Functions](#component-factory-functions).
 
-## MPFComponent API
-The [`MPFComponent`](#mpfcomponent-api) class is the abstract base class utilized by all MPF components.
+## OpenMPF Component API
+The [`MPFComponent`](#openmpf-component-api) class is the abstract base class utilized by all MPF components.
 
 **[See the latest source here.](/openmpf/openmpf/blob/master/mpf_components/CPP/componentInterface/include/MPFComponentInterface.h)**
 
->**IMPORTANT:** This interface should not be directly implemented, because no mechanism exists for launching components based off of it. Instead, it defines the contract that all types of components must follow. Currently, the only supported type of component is "DETECTION", and all components should extend should extend [`MPFDetectionComponent`](#mpfdetectioncomponent-api).
+>**IMPORTANT:** This interface should not be directly implemented, because no mechanism exists for launching components based off of it. Currently, the only supported type of component is detection, and all components should instead extend  [`MPFDetectionComponent`](#openmpf-detection-component-api).
 
 ### Init()
 
@@ -142,18 +133,18 @@ The component should perform all initialization operations in the `Init` member 
 * Parameters: none
 * Returns: (bool) Return true if initialization is successful, otherwise return false.
 * Example:
-```c++
-bool SampleComponent::Init() {
-  //Get Component Paths
-  string run_dir = GetRunDirectory();
-  string plugin_path = run_dir + "/SampleComponent";
-  string config_path = plugin_path + "/config";
+	```c++
+	bool SampleComponent::Init() {
+	  //Get Component Paths
+	  string run_dir = GetRunDirectory();
+	  string plugin_path = run_dir + "/SampleComponent";
+	  string config_path = plugin_path + "/config";
 
-  // Setup logger,Load data models, etc.
+	  // Setup logger,Load data models, etc.
 
-  return true;
-}
-```
+	  return true;
+	}
+	```
 
 ### Close()
 
@@ -167,12 +158,12 @@ This method is called before the component instance is deleted (see [Component F
 * Parameters: none
 * Returns: (bool) Return true if successful, otherwise return false.
 * Example:
-```c++
-bool SampleComponent::Close() {
-    //Free memory, etc.
-    return true;
-}
-```
+	```c++
+	bool SampleComponent::Close() {
+	    //Free memory, etc.
+	    return true;
+	}
+	```
 
 ### GetComponentType()
 
@@ -183,11 +174,11 @@ The GetComponentType() member function allows the MPF Component API to determine
 * Parameters: none
 * Returns: (MPFComponentType) Currently, `MPF_DETECTION_COMPONENT` is the only supported return value.
 * Example:
-```c++
-MPFComponentType SampleComponent::GetComponentType() {
-    return MPF_DETECTION_COMPONENT;
-};
-```
+	```c++
+	MPFComponentType SampleComponent::GetComponentType() {
+	    return MPF_DETECTION_COMPONENT;
+	};
+	```
 
 ### GetRunDirectory()
 
@@ -198,12 +189,12 @@ Returns the value of the private `run_directory` data member which contains the 
 * Parameters: none
 * Returns: (string) Full path of the parent folder above where the component was installed.
 * Sample Usage:
-```c++
-string run_dir = GetRunDirectory();
-string plugin_path = run_dir + "/SampleComponent";
-string config_path = plugin_path + "/config";
-string logconfig_file = config_path + "/Log4cxxConfig.xml";
-```
+	```c++
+	string run_dir = GetRunDirectory();
+	string plugin_path = run_dir + "/SampleComponent";
+	string config_path = plugin_path + "/config";
+	string logconfig_file = config_path + "/Log4cxxConfig.xml";
+	```
 
 ### SetRunDirectory(string)
 
@@ -218,9 +209,9 @@ Sets the value of the private `run_directory` data member which contains the ful
 | run_dir  | const string &  | Full path of the parent folder above where the component was installed. |
 * Returns: void
 
->**IMPORTANT:** `SetRunDirectory` is called by the Component Executable to set the correct path. It is not necessary to call this function in your component implementation.
+>**IMPORTANT:** `SetRunDirectory` is called by the Component Executable to set the correct path. This function should not be called within your implementation
 
-### C++ Detection Component Factory Functions
+### Component Factory Functions
 Every detection component must include the following macros in its implementation:
 
 `MPF_COMPONENT_CREATOR(TYPENAME);`
@@ -232,23 +223,27 @@ The creator macro takes the `TYPENAME` of the detection component (for example, 
 The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file.
 
 **Example:**
+	```c++
+	//Note: Do not put the TypeName/Class Name in quotes
+	MPF_COMPONENT_CREATOR(ComponentNameHere);
+	MPF_COMPONENT_DELETER();
+	```
 
-```c++
-//Note: Do not put the TypeName/Class Name in quotes
-MPF_COMPONENT_CREATOR(ComponentNameHere);
-MPF_COMPONENT_DELETER();
-```
+## OpenMPF Detection Component API
 
-## MPFDetectionComponent API
-
-The [`MPFDetectionComponent`](#mpfdetectioncomponent-api) class is the abstract class utilized by all MPF detection components. This class provides functions for developers to integrate detection logic into OpenMPF.
+The [`MPFDetectionComponent`](#openmpf-detection-component-api) class is the abstract class utilized by all MPF detection components. This class provides functions for developers to integrate detection logic into OpenMPF.
 
 [**See the latest source here.**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
+
+>**IMPORTANT:** Each detection component must implement all of the `GetDetections()` functions or extend from a superclass which provides implementations for them.
+>
+>If your component does not support a particular datatype, it should simply:
+>`return MPF_UNSUPPORTED_DATA_TYPE;`
 
 
 **Component Adapters:**
 
-As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
+As an alternative to extending [`MPFDetectionComponent`](#openmpf-detection-component-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#openmpf-detection-component-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
 
 >**Component Adapters Sample Use Case - Using Adaptors to Provide Simple Image and Video Handling:**
 >A simple detector that operates on videos may simply go through the video frame-by-frame, extract each frame’s data, and perform detections on that data as though it were processing a new unrelated image each time. As each frame is processed, one or more `MPFImageLocations` are generated.
@@ -257,8 +252,10 @@ As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-
 >
 >An adapters could be developed to perform simple tracking. This would correlate `MPFImageLocation` detections across frames by naïvely looking for bounding box regions in each contiguous frame that overlap by a given threshold such as 50%.
 
+**Utility Classes:**
+For convenience, the OpenMPF provides the `MPFImageReader` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
 
-### MPFDetectionComponent Member Functions
+### Detection Component Interface
 
 #### Supports(MPFDetectionDataType)
 
@@ -274,12 +271,12 @@ Returns the supported data types of the component.
 
 * Returns: (bool) True if the component supports the data type, otherwise false.
 * Example:
-```c++
-//Sample Component that supports only image and video files
-bool SampleComponent::Supports(MPFDetectionDataType data_type) {
-    return data_type == MPFDetectionDataType::IMAGE || data_type == MPFDetectionDataType::VIDEO;
-}
-```
+	```c++
+	//Sample Component that supports only image and video files
+	bool SampleComponent::Supports(MPFDetectionDataType data_type) {
+	    return data_type == MPFDetectionDataType::IMAGE || data_type == MPFDetectionDataType::VIDEO;
+	}
+	```
 
 #### GetDetectionType()
 
@@ -291,11 +288,11 @@ Returns the type of object detected by the component.
 
 * Returns: (string) The type of object detected by the component. Should be in all CAPS. Examples include: `FACE`, `MOTION`, `PERSON`, `SPEECH`, `CLASS` (for object classification), or `TEXT`.
 * Example:
-```c++
-string SampleComponent::GetDetectionType() {
-    return "FACE";
-}
-```
+	```c++
+	string SampleComponent::GetDetectionType() {
+	    return "FACE";
+	}
+	```
 
 #### GetDetections(MPFImageJob …)
 
@@ -312,13 +309,13 @@ Used to detect objects in image files. The MPFImageJob structure contains the da
 
 * Returns: MPFDetectionError
 * Example:
-```c++
-MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations) {
-    //Parse job
-    //Generate tracks
-    return MPF_DETECTION_SUCCESS;
-}
-```
+	```c++
+	MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations) {
+	    //Parse job
+	    //Generate tracks
+	    return MPF_DETECTION_SUCCESS;
+	}
+	```
 
 #### GetDetections(MPFVideoJob …)
 
@@ -337,13 +334,13 @@ MPFDetectionError getDetections(const MPFVideoJob &job, vector<MPFVideoTrack> tr
 
 * Returns: MPFDetectionError
 * Example:
-```c++
-MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks) {
-    //Parse job
-    //Generate tracks
-    return MPF_DETECTION_SUCCESS;
-}
-```
+	```c++
+	MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks) {
+	    //Parse job
+	    //Generate tracks
+	    return MPF_DETECTION_SUCCESS;
+	}
+	```
 
 #### GetDetections(MPFAudioJob …)
 
@@ -362,15 +359,15 @@ MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &t
 
 * Returns: `MPFDetectionError`
 * Example:
-```c++
-MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks) {
-    //Parse job
-    //Generate tracks
-    return MPF_DETECTION_SUCCESS;
-}
-```
+	```c++
+	MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks) {
+	    //Parse job
+	    //Generate tracks
+	    return MPF_DETECTION_SUCCESS;
+	}
+	```
 
-### MPFDetectionComponent Data Structures
+### Detection Job Data Structures
 
 The `MPFDetectionComponent` data structures include those which contain details about a specific job (work unit):
 * [`MPFJob`](#mpfjob)
@@ -488,6 +485,7 @@ MPFAudioJob(
 | job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
 | media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pair:<ul><li>`DURATION` : length of audio file in milliseconds</li></ul> |
 
+### Detection Job Result Classes
 
 #### MPFImageLocation
 
@@ -569,7 +567,7 @@ MPFAudioTrack(
 | confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
 | detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
-### MPFDetectionComponent Members
+### Enumeration Types
 
 #### MPFDetectionError
 
