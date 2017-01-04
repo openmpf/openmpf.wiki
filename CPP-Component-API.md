@@ -404,7 +404,7 @@ And those which contain details about a components detection results:
 
 #### MPFJob
 
-Structure containing data used for detection of objects.
+Structure containing information about about a job to be performed on a piece of media.
 
 * Constructor(s):
 
@@ -452,7 +452,7 @@ Structure containing data used for detection of objects in image files.
 #### MPFVideoJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing data used for detection of objects in video files.
+Structure containing information about about a job to be performed on a video.
 
 * Constructor(s):
 
@@ -483,7 +483,7 @@ Structure containing data used for detection of objects in video files.
 #### MPFAudioJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing data used for detection of objects in video files.
+Structure containing information about about a job to be performed on an audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Constructor(s):
 
@@ -511,7 +511,7 @@ Structure containing data used for detection of objects in video files.
 
 #### MPFImageLocation
 
-Structure used to store the location of detected objects in an image.
+Structure containing information about about a job to be performed on an image.
 
 * Constructor(s):
 
@@ -549,7 +549,7 @@ Structure used to store the location of detected objects in an image.
 
 #### MPFVideoTrack
 
-Structure used to store the location of detected objects in an image.
+Structure used to store the location of detected objects in an video.
 
 * Constructor:
 
@@ -583,7 +583,7 @@ Structure used to store the location of detected objects in an image.
 
 #### MPFAudioTrack
 
-Structure used to store the location of detected objects in an image.
+Structure used to store the location of detected objects in audio.
 
 * Constructor(s):
 
