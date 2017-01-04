@@ -20,6 +20,7 @@
 		- [SetRunDirectory(string)](#setrundirectorystring)
 		- [Component Factory Functions](#component-factory-functions)
 	- [OpenMPF Detection Component API](#openmpf-detection-component-api)
+		- [Convenience Adapters](#convenience-adapters)
 		- [Detection Component Interface](#detection-component-interface)
 			- [Supports(MPFDetectionDataType)](#supportsmpfdetectiondatatype)
 			- [GetDetectionType()](#getdetectiontype)
@@ -37,6 +38,7 @@
 			- [MPFAudioTrack](#mpfaudiotrack)
 		- [Enumeration Types](#enumeration-types)
 			- [MPFDetectionError](#mpfdetectionerror)
+		- [Utility Classes](#utility-classes)
 - [C++ Component Build Environment](#c-component-build-environment)
 - [Component Development Best Practices](#component-development-best-practices)
 	- [Single-threaded Operation](#single-threaded-operation)
@@ -223,11 +225,12 @@ The creator macro takes the `TYPENAME` of the detection component (for example, 
 The deleter macro creates the factory function that the Component Executable will use to delete that instance of the detection component. These macros must be used outside of a class declaration, preferably at the bottom or top of a component header file.
 
 **Example:**
-	```c++
-	//Note: Do not put the TypeName/Class Name in quotes
-	MPF_COMPONENT_CREATOR(ComponentNameHere);
-	MPF_COMPONENT_DELETER();
-	```
+
+```c++
+//Note: Do not put the TypeName/Class Name in quotes
+MPF_COMPONENT_CREATOR(ComponentNameHere);
+MPF_COMPONENT_DELETER();
+```
 
 ## OpenMPF Detection Component API
 
@@ -235,25 +238,31 @@ The [`MPFDetectionComponent`](#openmpf-detection-component-api) class is the abs
 
 [**See the latest source here.**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/detection_base.h)
 
->**IMPORTANT:** Each detection component must implement all of the `GetDetections()` functions or extend from a superclass which provides implementations for them.
+>**IMPORTANT:** Each detection component must implement all of the `GetDetections()` functions or extend from a superclass which provides implementations for them (see [convenience adapters](#convenience-adapters)).
 >
 >If your component does not support a particular datatype, it should simply:
 >`return MPF_UNSUPPORTED_DATA_TYPE;`
 
 
-**Component Adapters:**
+### Convenience Adapters
 
-As an alternative to extending [`MPFDetectionComponent`](#openmpf-detection-component-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#openmpf-detection-component-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
+As an alternative to extending [`MPFDetectionComponent`](#openmpf-detection-component-api) directly, developers may extend one of several convenience adapter classes provided by OpenMPF.
 
->**Component Adapters Sample Use Case - Using Adaptors to Provide Simple Image and Video Handling:**
+These adapters provide default implementations of several methods in [`MPFDetectionComponent`](#openmpf-detection-component-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
+
+These adapters are provided for components which support:
+* Image Detection ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/adapters/MPFImageDetectionComponentAdapter.h))
+* Video Detection ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/adapters/MPFVideoDetectionComponentAdapter.h))
+* Image and Video Detection ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/adapters/MPFImageAndVideoDetectionComponentAdapter.h))
+* Audio Detection ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/adapters/MPFAudioDetectionComponentAdapter.h))
+*	Audio and Video Detection ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/adapters/MPFAudioAndVideoDetectionComponentAdapter.h))
+
+>**Example: Creating Adaptors to Perform Naive Tracking:**
 >A simple detector that operates on videos may simply go through the video frame-by-frame, extract each frame’s data, and perform detections on that data as though it were processing a new unrelated image each time. As each frame is processed, one or more `MPFImageLocations` are generated.
 >
 >Generally, it is preferred that a detection component that supports `VIDEO` data is able to perform tracking across video frames to appropriately correlate `MPFImageLocation` detections across frames.
 >
 >An adapters could be developed to perform simple tracking. This would correlate `MPFImageLocation` detections across frames by naïvely looking for bounding box regions in each contiguous frame that overlap by a given threshold such as 50%.
-
-**Utility Classes:**
-For convenience, the OpenMPF provides the `MPFImageReader` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. When using these classes, the component will need to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space. Component developers are expected to use these utility classes to transform the image and video data if an appropriate component adapter isn’t used.
 
 ### Detection Component Interface
 
@@ -385,18 +394,16 @@ And those which contain details about a components detection results:
 
 Structure containing data used for detection of objects.
 
-* Constructor:
-
-```c++
-MPFJob(
-  const string &job_name,
-  const string &data_uri,
-  const Properties &job_properties,
-  const Properties media_properties)
-```
+* Constructor(s):
+	```c++
+	MPFJob(
+	  const string &job_name,
+	  const string &data_uri,
+	  const Properties &job_properties,
+	  const Properties media_properties)
+	```
 
 * Members:
-
 
 | Member  | Data Type  | Description  |
 |---|---|---|
@@ -411,14 +418,14 @@ Extends [`MPFJob`](#mpfjob)
 
 Structure containing data used for detection of objects in image files.
 
-* Constructor:
-```c++
- MPFImageJob(
-   const string &job_name,
-   const string &data_uri,
-   const Properties &job_properties,
-   const Properties &media_properties)
-```
+* Constructor(s):
+	```c++
+	MPFImageJob(
+		const string &job_name,
+		const string &data_uri,
+		const Properties &job_properties,
+		const Properties &media_properties)
+	```
 * Members:
 
 | Member  | Data Type  | Description  |
@@ -433,16 +440,16 @@ Extends [`MPFJob`](#mpfjob)
 
 Structure containing data used for detection of objects in video files.
 
-* Constructor:
-```c++
-MPFVideoJob(
-  const string &job_name,
-  const string &data_uri,
-  int start_frame,
-  int stop_frame,
-  const Properties &job_properties,
-  const Properties &media_properties)
-```
+* Constructor(s):
+	```c++
+	MPFVideoJob(
+	  const string &job_name,
+	  const string &data_uri,
+	  int start_frame,
+	  int stop_frame,
+	  const Properties &job_properties,
+	  const Properties &media_properties)
+	```
 * Members:
 
 | Member  | Data Type  | Description  |
@@ -463,17 +470,16 @@ Extends [`MPFJob`](#mpfjob)
 
 Structure containing data used for detection of objects in video files.
 
-* Constructor:
-
-```c++
-MPFAudioJob(
-  const string &job_name,
-  const string &data_uri,
-  int start_time,
-  int stop_time,
-  const Properties &job_properties,
-  const Properties &media_properties)
-```
+* Constructor(s):
+	```c++
+	MPFAudioJob(
+	  const string &job_name,
+	  const string &data_uri,
+	  int start_time,
+	  int stop_time,
+	  const Properties &job_properties,
+	  const Properties &media_properties)
+	```
 * Members:
 
 | Member  | Data Type  | Description  |
@@ -491,19 +497,17 @@ MPFAudioJob(
 
 Structure used to store the location of detected objects in an image.
 
-* Constructor:
-
-```c++
-MPFImageLocation()
-MPFImageLocation(
-  int x_left_upper,
-  int y_left_upper,
-  int width,
-  int height,
-  float confidence = -1,
-  const Properties &detection_properties = {})
-
-```
+* Constructor(s):
+	```c++
+	MPFImageLocation()
+	MPFImageLocation(
+	  int x_left_upper,
+	  int y_left_upper,
+	  int width,
+	  int height,
+	  float confidence = -1,
+	  const Properties &detection_properties = {})
+	```
 * Members:
 
 | Member  | Data Type  | Description  |
@@ -516,22 +520,29 @@ MPFImageLocation(
 | detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 > **EXAMPLE - Using detection_properties**: A component that performs generic object classification could add an entry to the detection_properties which corresponds to the type of object detected.
+>```c++
+>MPFImageLocation detection;
+>detection.x_left_upper = 0;
+>detection.y_left_upper = 0;
+>detection.width = 0;
+>detection.height = 0;
+>detection.confidence = class_prob;
+>detection.detection_properties["CLASSIFICATION"] = "backpack"
+>```
 
 #### MPFVideoTrack
 
 Structure used to store the location of detected objects in an image.
 
 * Constructor:
-
-```c++
-MPFVideoTrack()
-MPFVideoTrack(
-  int start,
-  int stop,
-  float confidence = -1,
-  const Properties &detection_properties = {})
-
-```
+	```c++
+	MPFVideoTrack()
+	MPFVideoTrack(
+	  int start,
+	  int stop,
+	  float confidence = -1,
+	  const Properties &detection_properties = {})
+	```
 * Members:
 
 | Member  | Data Type  | Description  |
@@ -543,21 +554,28 @@ MPFVideoTrack(
 | detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 > **EXAMPLE - Using detection_properties**: A component that detects text could add an entry to the detection_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
+>```c++
+>MPFImageLocation detection;
+>detection.x_left_upper = 10;
+>detection.y_left_upper = 40;
+>detection.width = 500;
+>detection.height = 600;
+>detection.detection_properties["TRANSCRIPTION"] = "RE5ULTS FR0M A TEXT DETECTER"
+>```
 
 #### MPFAudioTrack
 
 Structure used to store the location of detected objects in an image.
 
-* Constructor:
-
-```c++
-MPFAudioTrack()
-MPFAudioTrack(
-  int start,
-  int stop,
-  float confidence = -1,
-  const Properties &detection_properties = {})
-```
+* Constructor(s):
+	```c++
+	MPFAudioTrack()
+	MPFAudioTrack(
+	  int start,
+	  int stop,
+	  float confidence = -1,
+	  const Properties &detection_properties = {})
+	```
 * Members:
 
 | Member  | Data Type  | Description  |
@@ -598,6 +616,11 @@ Enum used to indicate the status of a `GetDetections` call. A component is not r
 | MPF_JOB_PROPERTY_IS_NOT_FLOAT |  |
 | MPF_INVALID_ROTATION |  |
 | MPF_MEMORY_ALLOCATION_FAILED |  |
+
+### Utility Classes
+
+For convenience, the OpenMPF provides the `MPFImageReader` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. Note, that when using these classes, the component will also need to utilize the class to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space.
+
 
 # C++ Component Build Environment
 A C++ component library must be built for the same C++ compiler and Linux version that is used by the MPF Component Executable. This is to ensure compatibility between the executable and the library functions at the Application Binary Interface (ABI) level. At this writing, the MPF runs on CentOS 7.2-1511 (kernel version 3.10.0-327), and the MPF C++ component executable is built with g++ (GCC) 4.8.5 20150623 (Red Hat 4.8.5-4).
