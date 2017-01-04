@@ -211,9 +211,9 @@ Sets the value of the private `run_directory` data member which contains the ful
 `void SetRunDirectory(const string &run_dir)`
 * Parameters:
 
-| Parameter  | Data Type  | Description  |
-|---|---|---|
-| run_dir  | const string &  | Full path of the parent folder above where the component was installed. |
+	| Parameter  | Data Type  | Description  |
+	|---|---|---|
+	| run_dir  | const string &  | Full path of the parent folder above where the component was installed. |
 * Returns: void
 
 >**IMPORTANT:** `SetRunDirectory` is called by the Component Executable to set the correct path. This function should not be called within your implementation
@@ -279,9 +279,9 @@ Returns the supported data types of the component.
 `bool Supports(MPFDetectionDataType data_type)`
 * Parameters:
 
-| Parameter  | Data Type  | Description  |
-|---|---|---|
-| data_type| `MPFDetectionDataType`  | Component should only return true for IMAGE, VIDEO, and/or AUDIO. |
+	| Parameter  | Data Type  | Description  |
+	|---|---|---|
+	| data_type| `MPFDetectionDataType`  | Component should only return true for IMAGE, VIDEO, and/or AUDIO. |
 
 * Returns: (bool) True if the component supports the data type, otherwise false.
 * Example:
@@ -318,10 +318,10 @@ Used to detect objects in image files. The MPFImageJob structure contains the da
 `MPFDetectionError GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations)`
 * Parameters:
 
-| Parameter  | Data Type  | Description  |
-|---|---|---|
-|  job | `const MPFImageJob &`  | Structure containing details about the work to be performed. See [`MPFImageJob`](#mpfimagejob) |
-|  locations | `vector<MPFImageLocation>`  | The [`MPFImageLocation`](#mpfimagelocation) data for each detected object.   |
+	| Parameter  | Data Type  | Description  |
+	|---|---|---|
+	|  job | `const MPFImageJob &`  | Structure containing details about the work to be performed. See [`MPFImageJob`](#mpfimagejob) |
+	|  locations | `vector<MPFImageLocation>`  | The [`MPFImageLocation`](#mpfimagelocation) data for each detected object.   |
 
 * Returns: MPFDetectionError
 * Example:
@@ -345,10 +345,10 @@ Used to detect objects in a video. Prior to being sent to the component, videos 
 	```
 * Parameters:
 
-| Parameter  | Data Type  | Description  |
-|---|---|---|
-| job  | `const MPFVideoJob &`  |  Structure containing details about the work to be performed. See [`MPFVideoJob`](#mpfvideojob) |
-| tracks  | `vector<MPFVideoTrack>`  | The [`MPFVideoTrack`](#mpfvideotrack) data for each detected object.  |
+	| Parameter  | Data Type  | Description  |
+	|---|---|---|
+	| job  | `const MPFVideoJob &`  |  Structure containing details about the work to be performed. See [`MPFVideoJob`](#mpfvideojob) |
+	| tracks  | `vector<MPFVideoTrack>`  | The [`MPFVideoTrack`](#mpfvideotrack) data for each detected object.  |
 
 * Returns: MPFDetectionError
 * Example:
@@ -372,10 +372,10 @@ Used to detect objects in audio files. Currently, audio files are not logically 
 	```
 * Parameters:
 
-| Parameter  | Data Type  | Description  |
-|---|---|---|
-| job  | `const MPFAudioJob &`  | Structure containing details about the work to be performed. See [`MPFAudioJob`](#mpfaudiojob) |
-| tracks  | `vector<MPFAudioTrack>`  |  The [`MPFAudioTrack`](#mpfaudiotrack) data for each detected object  |
+	| Parameter  | Data Type  | Description  |
+	|---|---|---|
+	| job  | `const MPFAudioJob &`  | Structure containing details about the work to be performed. See [`MPFAudioJob`](#mpfaudiojob) |
+	| tracks  | `vector<MPFAudioTrack>`  |  The [`MPFAudioTrack`](#mpfaudiotrack) data for each detected object  |
 
 * Returns: `MPFDetectionError`
 * Example:
@@ -418,12 +418,12 @@ Structure containing data used for detection of objects.
 
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  job_name <a name="job-name"></a> | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
-| data_uri <a name="data-uri"></a> | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
-| job_properties <a name="job-properties"></a> | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
-| media_properties <a name="media-properties"></a> | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job`s API description. |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	|  job_name <a name="job-name"></a> | const string  | A specific name given to the job by the OpenMPF Framework. This value may be used, for example, for logging and debugging purposes.  |
+	| data_uri <a name="data-uri"></a> | const string  | The URI of the input media file to be processed. e.g., `file://path/to/file`  |
+	| job_properties <a name="job-properties"></a> | const Properties  | Contains a map of <`string,string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in "Installing and Registering a Component". Values are determined by an end user when creating a pipeline. <br /><br /> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
+	| media_properties <a name="media-properties"></a> | const Properties  | Contains a map of `<string,string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the specific Job`s API description. |
 
 
 #### MPFImageJob
@@ -442,12 +442,12 @@ Structure containing data used for detection of objects in image files.
 	```
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
-| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
-| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
-| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /><br />Includes the following key-value pairs:<ul><li>`ROTATION` : 0, 90, 180, or 270 degrees</li><li>`HORIZONTAL_FLIP` : true if the image is mirrored across the Y-axis, otherwise false</li><li>`EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8</li></ul> |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
+	| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
+	| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
+	| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /><br />Includes the following key-value pairs:<ul><li>`ROTATION` : 0, 90, 180, or 270 degrees</li><li>`HORIZONTAL_FLIP` : true if the image is mirrored across the Y-axis, otherwise false</li><li>`EXIF_ORIENTATION` : the standard EXIF orientation tag; a value between 1 and 8</li></ul> |
 
 #### MPFVideoJob
 Extends [`MPFJob`](#mpfjob)
@@ -467,14 +467,14 @@ Structure containing data used for detection of objects in video files.
 	```
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
-| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
-|  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
-| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections.|
-| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
-| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pairs:<ul><li>`DURATION` : length of video in milliseconds</li><li>`FPS` : frames per second (averaged for variable frame rate video)</li></ul> |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
+	| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
+	|  start_frame | const int  | The first frame number (0-based index) of the video that should be processed to look for detections.  |
+	| stop_frame  | const int  | The last frame number (0-based index) of the video that should be processed to look for detections.|
+	| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
+	| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pairs:<ul><li>`DURATION` : length of video in milliseconds</li><li>`FPS` : frames per second (averaged for variable frame rate video)</li></ul> |
 
 
 >**IMPORTANT:** For frame intervals greater than 1, the component must look for detections starting with the first frame, and then skip frames as specified by the frame interval, until or before it reaches the stop frame. For example, given a start frame of 0, a stop frame of 99, and a frame interval of 2, then the detection component must look for objects in frames numbered 0, 2, 4, 6, ..., 98.
@@ -498,14 +498,14 @@ Structure containing data used for detection of objects in video files.
 	```
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
-| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
-|  start_time | const int  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
-| stop_time  | const int  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
-| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
-| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pair:<ul><li>`DURATION` : length of audio file in milliseconds</li></ul> |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	|  job_name | const string  | See [MPFJob.job_name](#job-name) for description.  |
+	| data_uri  | const string  | See [MPFJob.data_uri](#data-uri) for description. |
+	|  start_time | const int  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
+	| stop_time  | const int  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
+	| job_properties | const Properties | See [MPFJob.job_properties](#job-properties) for description. |
+	| media_properties | const Properties | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pair:<ul><li>`DURATION` : length of audio file in milliseconds</li></ul> |
 
 ### Detection Job Result Classes
 
@@ -527,14 +527,14 @@ Structure used to store the location of detected objects in an image.
 	```
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-| x_left_upper| int | Upper left X coordinate of the detected object. |
-| y_left_upper | int | Upper left Y coordinate of the detected object. |
-| width | int | The width of the detected object. If the detection consists of the entire image, use 0. |
-| height | int | The height of the detected object. If the detection consists of the entire image, use 0. |
-| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	| x_left_upper| int | Upper left X coordinate of the detected object. |
+	| y_left_upper | int | Upper left Y coordinate of the detected object. |
+	| width | int | The width of the detected object. If the detection consists of the entire image, use 0. |
+	| height | int | The height of the detected object. If the detection consists of the entire image, use 0. |
+	| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+	| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 > **EXAMPLE - Using detection_properties**: A component that performs generic object classification could add an entry to the detection_properties which corresponds to the type of object detected.
 >```c++
@@ -563,13 +563,13 @@ Structure used to store the location of detected objects in an image.
 	```
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-| start_frame| int | The first frame number (0-based index) that contained the detected object. |
-| stop_frame| int | The last frame number (0-based index) that contained the detected object. |
-| frame_locations| map<int, MPFImageLocation> | A map of individual detections. The key for each map entry is the frame number where the detection was generated, and the value is a [`MPFImageLocation`](mpfimagelocation) calculated as if that frame was a still image. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
-| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	| start_frame| int | The first frame number (0-based index) that contained the detected object. |
+	| stop_frame| int | The last frame number (0-based index) that contained the detected object. |
+	| frame_locations| map<int, MPFImageLocation> | A map of individual detections. The key for each map entry is the frame number where the detection was generated, and the value is a [`MPFImageLocation`](mpfimagelocation) calculated as if that frame was a still image. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
+	| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+	| detection_properties | Properties | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 > **EXAMPLE - Using detection_properties**: A component that detects text could add an entry to the detection_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
 >```c++
@@ -597,12 +597,12 @@ Structure used to store the location of detected objects in an image.
 	```
 * Members:
 
-| Member  | Data Type  | Description  |
-|---|---|---|
-| start_time| int | The time (0-based index, in ms) when the audio detection event started.  |
-| stop_time| int | The time (0-based index, in ms) when the audio detection event stopped. |
-| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-| detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+	| Member  | Data Type  | Description  |
+	|---|---|---|
+	| start_time| int | The time (0-based index, in ms) when the audio detection event started.  |
+	| stop_time| int | The time (0-based index, in ms) when the audio detection event stopped. |
+	| confidence | float | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
+	| detection_properties | Properties | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
 
 ### Enumeration Types
 
