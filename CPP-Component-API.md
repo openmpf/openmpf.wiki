@@ -72,6 +72,7 @@ The Component Executable:
 3. Populates and sends the respective responses to OpenMPF
 
 The basic psuedocode for the Component Executable is as follows:
+
 ```c++
 component->SetRunDirectory(...)
 component->Init()
@@ -135,6 +136,7 @@ The component should perform all initialization operations in the `Init` member 
 * Parameters: none
 * Returns: (bool) Return true if initialization is successful, otherwise return false.
 * Example:
+
 	```c++
 	bool SampleComponent::Init() {
 	  //Get Component Paths
@@ -160,6 +162,7 @@ This method is called before the component instance is deleted (see [Component F
 * Parameters: none
 * Returns: (bool) Return true if successful, otherwise return false.
 * Example:
+
 	```c++
 	bool SampleComponent::Close() {
 	    //Free memory, etc.
@@ -176,6 +179,7 @@ The GetComponentType() member function allows the MPF Component API to determine
 * Parameters: none
 * Returns: (MPFComponentType) Currently, `MPF_DETECTION_COMPONENT` is the only supported return value.
 * Example:
+
 	```c++
 	MPFComponentType SampleComponent::GetComponentType() {
 	    return MPF_DETECTION_COMPONENT;
@@ -191,6 +195,7 @@ Returns the value of the private `run_directory` data member which contains the 
 * Parameters: none
 * Returns: (string) Full path of the parent folder above where the component was installed.
 * Sample Usage:
+
 	```c++
 	string run_dir = GetRunDirectory();
 	string plugin_path = run_dir + "/SampleComponent";
@@ -280,6 +285,7 @@ Returns the supported data types of the component.
 
 * Returns: (bool) True if the component supports the data type, otherwise false.
 * Example:
+
 	```c++
 	//Sample Component that supports only image and video files
 	bool SampleComponent::Supports(MPFDetectionDataType data_type) {
@@ -297,6 +303,7 @@ Returns the type of object detected by the component.
 
 * Returns: (string) The type of object detected by the component. Should be in all CAPS. Examples include: `FACE`, `MOTION`, `PERSON`, `SPEECH`, `CLASS` (for object classification), or `TEXT`.
 * Example:
+
 	```c++
 	string SampleComponent::GetDetectionType() {
 	    return "FACE";
@@ -318,6 +325,7 @@ Used to detect objects in image files. The MPFImageJob structure contains the da
 
 * Returns: MPFDetectionError
 * Example:
+
 	```c++
 	MPFDetectionError SampleComponent::GetDetections(const MPFImageJob &job, vector<MPFImageLocation> &locations) {
 	    //Parse job
@@ -331,9 +339,10 @@ Used to detect objects in image files. The MPFImageJob structure contains the da
 Used to detect objects in a video. Prior to being sent to the component, videos are split into logical "segment" of video data and each segment (containing a range of frames) is assigned to a different job. Components are not guaranteed to receive requests in any order. For example, the first request processed by a component might receive a request for frames 300-399 of a Video A, while the next request may cover frames 900-999 of a Video B.
 
 * Function Definition:
-```c++
-MPFDetectionError getDetections(const MPFVideoJob &job, vector<MPFVideoTrack> tracks);
-```
+
+	```c++
+	MPFDetectionError getDetections(const MPFVideoJob &job, vector<MPFVideoTrack> tracks);
+	```
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
@@ -343,6 +352,7 @@ MPFDetectionError getDetections(const MPFVideoJob &job, vector<MPFVideoTrack> tr
 
 * Returns: MPFDetectionError
 * Example:
+
 	```c++
 	MPFDetectionError SampleComponent::GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks) {
 	    //Parse job
@@ -356,9 +366,10 @@ MPFDetectionError getDetections(const MPFVideoJob &job, vector<MPFVideoTrack> tr
 Used to detect objects in audio files. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Function Definition:
-```c++
-MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)
-```
+
+	```c++
+	MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks)
+	```
 * Parameters:
 
 | Parameter  | Data Type  | Description  |
@@ -368,6 +379,7 @@ MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &t
 
 * Returns: `MPFDetectionError`
 * Example:
+
 	```c++
 	MPFDetectionError GetDetections(const MPFAudioJob &job, vector<MPFAudioTrack> &tracks) {
 	    //Parse job
@@ -395,6 +407,7 @@ And those which contain details about a components detection results:
 Structure containing data used for detection of objects.
 
 * Constructor(s):
+
 	```c++
 	MPFJob(
 	  const string &job_name,
@@ -419,6 +432,7 @@ Extends [`MPFJob`](#mpfjob)
 Structure containing data used for detection of objects in image files.
 
 * Constructor(s):
+
 	```c++
 	MPFImageJob(
 		const string &job_name,
@@ -441,6 +455,7 @@ Extends [`MPFJob`](#mpfjob)
 Structure containing data used for detection of objects in video files.
 
 * Constructor(s):
+
 	```c++
 	MPFVideoJob(
 	  const string &job_name,
@@ -471,6 +486,7 @@ Extends [`MPFJob`](#mpfjob)
 Structure containing data used for detection of objects in video files.
 
 * Constructor(s):
+
 	```c++
 	MPFAudioJob(
 	  const string &job_name,
@@ -498,6 +514,7 @@ Structure containing data used for detection of objects in video files.
 Structure used to store the location of detected objects in an image.
 
 * Constructor(s):
+
 	```c++
 	MPFImageLocation()
 	MPFImageLocation(
@@ -535,6 +552,7 @@ Structure used to store the location of detected objects in an image.
 Structure used to store the location of detected objects in an image.
 
 * Constructor:
+
 	```c++
 	MPFVideoTrack()
 	MPFVideoTrack(
@@ -568,6 +586,7 @@ Structure used to store the location of detected objects in an image.
 Structure used to store the location of detected objects in an image.
 
 * Constructor(s):
+
 	```c++
 	MPFAudioTrack()
 	MPFAudioTrack(
