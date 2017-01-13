@@ -598,7 +598,7 @@ Structure used to store the location of detected objects in an image.
 >detection.y_left_upper = 40;
 >detection.width = 500;
 >detection.height = 600;
->detection.detection_properties["TRANSCRIPTION"] = "RE5ULTS FR0M A TEXT DETECTER"
+>detection.detection_properties["TRANSCRIPTION"] = "RE5ULTS FR0M A TEXT DETECTER";
 >```
 
 #### MPFAudioTrack
