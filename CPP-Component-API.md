@@ -63,8 +63,6 @@ Using this API, detection components can be built to provide:
 
 Components are integrated into OpenMPF through the use of OpenMPF's **Component Executable** which components are linked against to service requests sent by OpenMPF.
 
-A work unit in OpenMPF is referred to as a *job*.
-
 The Component Executable:
 
 1. Receives and parses requests from OpenMPF jobs
@@ -89,6 +87,14 @@ component->Close()
 The quickest way to get started with the OpenMPF Component API is to review the OpenMPF *Hello World* Detection Component: [**here**](/openmpf/openmpf/tree/master/mpf_components/CPP/detection/hello)
 
 Detections components are implemented by extending [`MPFDetectionComponent`](#openmpf-detection-component-api).
+
+**Terminology:**
+In order to talk about OpenMPF, readers should be familiar with the following key OpenMPF-specific terms:
+
+* **Job** - An OpenMPF work unit. A job contains a list of media files and the pipeline that will be used to process that media.
+* **Pipeline** - A logical flow of processes that will be performed on a piece of media. For instance, a pipeline may perform motion tracking a video and feed the results into a face detection algorithm.
+* **Component** - An OpenMPF plugin that receives jobs (containing media), processes that media, and returns results.
+* **Detection Component** - A component that performs either detection, tracking, or classification on a piece of media.
 
 # OpenMPF API Specification
 
@@ -452,7 +458,7 @@ Structure containing data used for detection of objects in image files.
 #### MPFVideoJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing information about about a job to be performed on a video.
+Structure containing data used for detection of objects in video files.
 
 * Constructor(s):
 
@@ -483,7 +489,7 @@ Structure containing information about about a job to be performed on a video.
 #### MPFAudioJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing information about about a job to be performed on an audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
+Structure containing data used for detection of objects in video files. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Constructor(s):
 
@@ -511,7 +517,7 @@ Structure containing information about about a job to be performed on an audio f
 
 #### MPFImageLocation
 
-Structure containing information about about a job to be performed on an image.
+Structure used to store the location of detected objects in an image.
 
 * Constructor(s):
 
@@ -543,13 +549,13 @@ Structure containing information about about a job to be performed on an image.
 >detection.y_left_upper = 0;
 >detection.width = 0;
 >detection.height = 0;
->detection.confidence = class_prob;
->detection.detection_properties["CLASSIFICATION"] = "backpack"
+>detection.confidence = probability;
+>detection.detection_properties["CLASSIFICATION"] = "backpack";
 >```
 
 #### MPFVideoTrack
 
-Structure used to store the location of detected objects in an video.
+Structure used to store the location of detected objects in an image.
 
 * Constructor:
 
@@ -583,7 +589,7 @@ Structure used to store the location of detected objects in an video.
 
 #### MPFAudioTrack
 
-Structure used to store the location of detected objects in audio.
+Structure used to store the location of detected objects in an image.
 
 * Constructor(s):
 
@@ -612,33 +618,33 @@ Enum used to indicate the status of a `GetDetections` call. A component is not r
 
 |  ENUM  |   Description  |
 |---|---|
-| MPF_DETECTION_SUCCESS  |  |
-| MPF_OTHER_DETECTION_ERROR_TYPE |  |
-| MPF_DETECTION_NOT_INITIALIZED |  |
-| MPF_UNRECOGNIZED_DATA_TYPE |  |
-| MPF_UNSUPPORTED_DATA_TYPE |  |
-| MPF_INVALID_DATAFILE_URI |  |
-| MPF_COULD_NOT_OPEN_DATAFILE |  |
-| MPF_COULD_NOT_READ_DATAFILE |  |
-| MPF_FILE_WRITE_ERROR |  |
-| MPF_IMAGE_READ_ERROR |  |
-| MPF_BAD_FRAME_SIZE |  |
-| MPF_BOUNDING_BOX_SIZE_ERROR |  |
-| MPF_INVALID_FRAME_INTERVAL |  |
-| MPF_INVALID_START_FRAME |  |
-| MPF_INVALID_STOP_FRAME |  |
-| MPF_DETECTION_FAILED |  |
-| MPF_DETECTION_TRACKING_FAILED |  |
-| MPF_INVALID_PROPERTY |  |
-| MPF_MISSING_PROPERTY |  |
-| MPF_JOB_PROPERTY_IS_NOT_INT |  |
-| MPF_JOB_PROPERTY_IS_NOT_FLOAT |  |
-| MPF_INVALID_ROTATION |  |
-| MPF_MEMORY_ALLOCATION_FAILED |  |
+| MPF_DETECTION_SUCCESS  | The execution of any component function has completed normally with no errors.       |
+| MPF_OTHER_DETECTION_ERROR_TYPE | The component function has failed for a reason that is not captured by any of the other error codes. |
+| MPF_DETECTION_NOT_INITIALIZED | The initialization of the component, or the initialization of any of its dependencies, has failed for any reason. |
+| MPF_UNRECOGNIZED_DATA_TYPE | The media data type received by a component is not one of the values contained in the MPFDetectionDataType enum.  Note that this failure is normally caught by the component executable, before a job is passed to the component. |
+| MPF_UNSUPPORTED_DATA_TYPE | The job passed to a component requests processing of a job of an unsupported type. For instance, a component that is only capable of processing audio files should return this code if a video or image job processing request is received. |
+| MPF_INVALID_DATAFILE_URI | The string containing the URI location of the input data file is invalid or empty. |
+| MPF_COULD_NOT_OPEN_DATAFILE | The data file to be processed could not be opened for any reason, such as a permissions failure, or an unreachable URI. |
+| MPF_COULD_NOT_READ_DATAFILE | There is a failure reading data from a successfully opened input data file. |
+| MPF_FILE_WRITE_ERROR | The component received a failure for any reason when attempting to write to a file. |
+| MPF_IMAGE_READ_ERROR | The component failed in reading image data provided by the URI. For example, it might indicate the failure of a call to `MPFImageReader::GetImage()`, or `cv::imread()`. |
+| MPF_BAD_FRAME_SIZE | The frame data retrieved has an incorrect or invalid frame size. For example, if a call to `cv::imread()` returns a frame of data with either the number of rows or columns less than or equal to 0. |
+| MPF_BOUNDING_BOX_SIZE_ERROR | The calculation of a detection location bounding box has failed. For example, a component may be using an external library to detect objects, but the bounding box returned by that library lies partially outside the frame boundaries. |
+| MPF_INVALID_FRAME_INTERVAL | An invalid or unsupported frame interval was received. |
+| MPF_INVALID_START_FRAME | The component received an invalid start frame number. For example, if the start frame is less than zero, or greater than the stop frame, this code should be used. |
+| MPF_INVALID_STOP_FRAME | The component receives an invalid stop frame number. For example, if the stop frame is less than the start frame, or greater than the number of the last frame in a video segment, this code should be used. |
+| MPF_DETECTION_FAILED | General failure of a detection algorithm.  This does not indicate the simple lack of detections found in the media, but rather a break down in the algorithm that makes it impossible to continue to try to detect objects. |
+| MPF_DETECTION_TRACKING_FAILED | General failure of a tracking algorithm.  This does not indicate the simple lack of tracks generated for the media, but rather a break down in the algorithm that makes it impossible to continue to try to track objects. |
+| MPF_INVALID_PROPERTY | The component received a property that is unrecognized or has an invalid/out-of-bounds value. |
+| MPF_MISSING_PROPERTY | The component received a job that is missing a required property. |
+| MPF_JOB_PROPERTY_IS_NOT_INT | A job property was received that is supposed to be of integer type, but it is of some other type, such as a boolean or floating point value. |
+| MPF_JOB_PROPERTY_IS_NOT_FLOAT | A job property was received that is supposed to be of floating point type, but it is of some other type, such as a boolean value. |
+| MPF_INVALID_ROTATION | The component received a job that requests rotation of the media, but the rotation value given is not in the set of acceptable values.  If the component is using the MPF::COMPONENT::FrameRotator class, this set is {0, 90, 180, 270}. |
+| MPF_MEMORY_ALLOCATION_FAILED | The component fails to allocate memory for any reason. |
 
 ### Utility Classes
 
-For convenience, the OpenMPF provides the `MPFImageReader` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](https://github.com/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. Note, that when using these classes, the component will also need to utilize the class to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space.
+For convenience, the OpenMPF provides the `MPFImageReader` ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFImageReader.h)) and `MPFVideoCapture` ([source](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/detectionComponentAPI/include/MPFVideoCapture.h)) utility classes to perform horizontal flipping, rotation, and cropping to a region of interest. Note, that when using these classes, the component will also need to utilize the class to perform a reverse transform to convert the transformed pixel coordinates back to the original (e.g. pre-flipped, pre-rotated, and pre-cropped) coordinate space.
 
 
 # C++ Component Build Environment
