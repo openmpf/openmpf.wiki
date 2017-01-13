@@ -1,7 +1,5 @@
 > **NOTICE:** This software (or technical data) was produced for the U.S. Government under contract, and is subject to the Rights in Data-General Clause 52.227-14, Alt. IV (DEC 2007). Copyright 2016 The MITRE Corporation. All Rights Reserved.
 
-> NOTE: The OpenMPF Java API Documentation is a work in progress and will undergo change in the coming weeks (1-13-17).
-
 # Table of Contents
 
 <!-- toc -->
@@ -122,9 +120,12 @@ The following classes define the results of a component's processing:
 
 ### Component Interface
 
-Provides a baseline interface for all potential components.
+The OpenMPF Component class structure consists of:
+* [`MPFComponentInterface`] - Baseline interface for all potential components.
+* [`MPFComponentBase`] - An abstract baseline for components. Provides default implementations for [`MPFComponentInterface`].
+Provides a baseline application interface for all potential components.
 
->**IMPORTANT:** This interface should not be directly implemented, because no mechanism exists for launching components based off of it. Instead, it defines the contract that all types of components must follow. Currently, the only supported type of component is "DETECTION", and all components should extend `MPFDetectionComponentBase`
+>**IMPORTANT:** This interface and abstract class should not be directly implemented, because no mechanism exists for launching components based off of it. Instead, it defines the contract that all types of components must follow. Currently, the only supported type of component is "DETECTION", and all components should extend `MPFDetectionComponentBase`
 
 **[See the latest source here.]**
 
@@ -204,18 +205,22 @@ Sets the value to the full path of the parent folder above where the component w
 ## OpenMPF Detection Component API
 
 The [`MPFDetectionComponentInterface`](#mpfdetectioncomponentinterface-api) must be utilized by all MPF detection components.
-Every Java detection component must define a *component* bean which implements the MPFComponentInterface. This is typically performed by extending `MPFDetectionComponentBase` which implements `MPFDetectionComponentInterface`
 
-**Component Adapters:**
+Every Java detection component must define a *component* class which implements the MPFComponentInterface. This is typically performed by extending `MPFDetectionComponentBase` which implements `MPFDetectionComponentInterface`
 
-As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter. These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
+**Convenience Adapters:**
 
->**Component Adapters Sample Use Case - Using Adaptors to Provide Simple Image and Video Handling:**
+As an alternative to extending [`MPFDetectionComponent`](#mpfdetectioncomponent-api) directly,  developers may extend one of several convenience adapter classes provided by OpenMPF or write their own component-specific adapter.
+
+These adapters provide default implementations of one or more of the methods in [`MPFDetectionComponent`](#mpfdetectioncomponent-api) and ensure that the component's logic properly extends from the Component API. This enables developers to concentrate on implementation of the detection algorithm.
+
+>**Example: Creating Adaptors to Perform Naive Tracking:**
 >A simple detector that operates on videos may simply go through the video frame-by-frame, extract each frame’s data, and perform detections on that data as though it were processing a new unrelated image each time. As each frame is processed, one or more `MPFImageLocations` are generated.
 >
 >Generally, it is preferred that a detection component that supports `VIDEO` data is able to perform tracking across video frames to appropriately correlate `MPFImageLocation` detections across frames.
 >
 >An adapters could be developed to perform simple tracking. This would correlate `MPFImageLocation` detections across frames by naïvely looking for bounding box regions in each contiguous frame that overlap by a given threshold such as 50%.
+
 
 ### Detection Component Interface
 
