@@ -190,7 +190,7 @@ Optional.
 
 Actions are used in the development of pipelines. Provides a list of custom actions that will be added during component registration.
 
->**NOTE:** For convenience, a default action will be created upon component registration if no actions are provided in the descriptor file.
+>**NOTE:** For convenience, a default action will be created upon component registration if this element is not provided in the descriptor file.
 
 Contains the following sub-fields:
 
@@ -223,7 +223,7 @@ Optional.
 
 A list of custom tasks that will be added during component registration.
 
->**NOTE:** For convenience, a default task will be created upon component registration if no tasks are provided in the descriptor file.
+>**NOTE:** For convenience, a default task will be created upon component registration if this element is not provided in the descriptor file.
 
 Contains the following sub-fields:
 
@@ -254,7 +254,7 @@ Optional.
 
 A list of custom pipelines that will be added during component registration.
 
->**NOTE:** For convenience, a default pipeline will be created upon component registration if no pipelines are provided in the descriptor file.
+>**NOTE:** For convenience, a default pipeline will be created upon component registration if this element is not provided in the descriptor file.
 
 Contains the following sub-fields:
 
