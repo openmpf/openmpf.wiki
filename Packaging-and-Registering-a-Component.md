@@ -19,16 +19,16 @@
 		- [tasks](#tasks)
 		- [pipelines](#pipelines)
 	- [Packaging a Component](#packaging-a-component)
-		- [Installng and registering a component](#installng-and-registering-a-component)
-		- [Unregistered a component](#unregistered-a-component)
+		- [Installing and registering a component](#installing-and-registering-a-component)
+		- [Unregistering a component](#unregistering-a-component)
 
 <!-- tocstop -->
 
 
 ## 	Component Descriptor Overview
-Each developed component must provide a JavaScript Object Notation (JSON) descriptor file which provides contextual information about the component.
+Each component must provide a JavaScript Object Notation (JSON) descriptor file which provides contextual information about the component.
 
-This file should be named `decsriptor.json`.
+This file must be named "descriptor.json".
 
 For an example, please see: [**Hello World JSON Descriptor**](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/hello/descriptor.json)
 
@@ -47,7 +47,7 @@ Example:
 ### componentVersion
 Required.
 
-Contains the component’s version. Does not need to match the componentAPIVersion.
+Contains the component’s version. Does not need to match the `componentAPIVersion`.
 
 Example:
 ``"componentVersion" : "0.1.0"``
@@ -76,10 +76,10 @@ For C++ components, this contains the name of the Component Executable that will
 For Java components, this contains the path to the jar which contains the component implementation.
 
 Example (C++):
-`"pathName" : "amq_detection_component",`
+`"pathName" : "amq_detection_component"`
 
 Example (Java):
-`"pathName" : "sample-component-0.1.0.jar",`
+`"pathName" : "sample-component-0.1.0.jar"`
 
 ### launchArgs
 C++: Required.
@@ -95,7 +95,7 @@ Example (C++):
 `"launchArgs" : ["${MPF_HOME}/plugins/SampleComponent/lib/libsampleComponent.so"]`
 
 Example (Java):
-`"launchArgs" : [],`
+`"launchArgs" : []`
 
 ### environmentVariables
 Required; can be empty.
@@ -109,10 +109,10 @@ Contains the following sub-fields:
 
 * **value:**
   Value of the environment variable.
-  Note that value can be a list of values separated by “:”, as shown above.
+  Note that value can be a list of values separated by “:”.
 
 * **sep:**
-  The sep field (short for “separator”) should be set to “null” or “:”. When set to “null,” the content of the environment variable specified by name is the content of value; for an existing variable, its former value will be replaced, otherwise, the variable will be created and assigned this value. When set to “:” any prior value of the environment variable is retained and the content of value is simply appended to the end after a “:” character.
+  The `sep` field (short for “separator”) should be set to “null” or “:”. When set to “null,” the content of the environment variable specified by `name` is the content of `value`; for an existing variable, its former value will be replaced, otherwise, a new variable will be created and assigned this value. When set to “:” any prior value of the environment variable is retained and the content of `value` is simply appended to the end after a “:” character.
 
 >**IMPORTANT**: For C++ components, the LD_LIBRARY_PATH needs to be set in order for the Component Executable to load the component’s shared object library as well as any dependent libraries installed with the component. The usual form of the LD_LIBRARY_PATH variable should be `${MPF_HOME}/plugins/<componentName>/lib/`. Additional directories can be appended after a “:” delimiter.
 
@@ -124,7 +124,7 @@ Example:
       "value": "${MPF_HOME}/plugins/SampleComponent/lib",
       "sep": ":"
     }
-  ],
+  ]
 ```
 
 ### algorithm
@@ -137,27 +137,27 @@ Contains the following sub-fields:
   Required. Contains the algorithm’s name. Should be unique and all CAPS.
 
 
-*	**description:**
+* **description:**
   Required. Contains a brief description of the algorithm.
 
 
-*	**detectionType:**
-  Required. Defines the type of entity associated with the algorithm and should currently be one of `CLASS, FACE, MOTION, PERSON, SPEECH, or TEXT`.
+* **detectionType:**
+  Required. Defines the type of entity associated with the algorithm. For example: `CLASS`, `FACE`, `MOTION`, `PERSON`, `SPEECH`, or `TEXT`.
 
 
-*	**actionType:**
+* **actionType:**
   Required. Defines the type of processing that the algorithm performs. Must be set to `DETECTION`.
 
 
 * **requiresCollection:**
   Required, can be empty. Contains the state(s) that must be produced by previous algorithms in the pipeline.
-  <br />This value should be empty *unless* the component depends the results of another algorithm
+  <br/>This value should be empty *unless* the component depends on the results of another algorithm.
 
 
 * **providesCollection:**
 
   Contains the following sub-fields:
-  * states: Required. Contains the state(s) that the algorithm provides.
+  * **states:** Required. Contains the state(s) that the algorithm provides.
   Should contain the following values:
     * `DETECTION`
     * `DETECTION_TYPE`, where `TYPE` is the `algorithm.detectionType`
@@ -167,21 +167,21 @@ Contains the following sub-fields:
       "states": [
         "DETECTION",
         "DETECTION_FACE",
-        "DETECTION_FACE_SAMPLECOMPONENT"],
+        "DETECTION_FACE_SAMPLECOMPONENT"]
       ```
 
-  * properties:
+  * **properties:**
   Required; can be empty. Declares a list of the configurable properties that the algorithm exposes.
   Contains the following sub-fields:
-    * name:
+    * **name:**
       Required.
-    * type:
+    * **type:**
       Required.
-      `BOOLEAN, FLOAT, DOUBLE, INT, LONG, or STRING.`
-    * defaultValue
+      `BOOLEAN`, `FLOAT`, `DOUBLE`, `INT`, `LONG`, or `STRING`.
+    * **defaultValue:**
       Required.
       Must be provided in order to create a default action associated with the algorithm, where an action is a specific instance of an algorithm configured with a set of property values.
-    * description
+    * **description:**
       Required.
       Description of the property. By convention, the default value for a property should be described in its description text.
 
@@ -190,20 +190,20 @@ Optional.
 
 Actions are used in the development of pipelines. Provides a list of custom actions that will be added during component registration.
 
->**NOTE:** For convenience, a default action will be created upon component registration even if not provided in the descriptor file.
+>**NOTE:** For convenience, a default action will be created upon component registration if no actions are provided in the descriptor file.
 
 Contains the following sub-fields:
 
-*	**name:**
+* **name:**
   Required. Contains the action’s name. Must be unique among all actions, including those that already exist on the system and those specified in this descriptor.
 
-*	**description:**
+* **description:**
   Required. Contains a brief description of the action.
 
-*	**algorithm:**
-  Required. Contains the name of algorithm for this action. The algorithm must either already exist on the system or be defined in this descriptor.
+* **algorithm:**
+  Required. Contains the name of the algorithm for this action. The algorithm must either already exist on the system or be defined in this descriptor.
 
-*	**properties:**
+* **properties:**
   Optional. List of properties that will be passed to the algorithm. Each property has an associated name and value sub-field, which are both required. Name must be one of the properties specified in the algorithm definition for this action.
 
   Example:
@@ -215,7 +215,7 @@ Contains the following sub-fields:
     "algorithm": "SAMPLECOMPONENT",
     "properties": []
   }
-],
+]
 ```
 
 ### tasks
@@ -223,17 +223,17 @@ Optional.
 
 A list of custom tasks that will be added during component registration.
 
->**NOTE:** For convenience, a default task will be created upon component registration even if not provided in the descriptor file.
+>**NOTE:** For convenience, a default task will be created upon component registration if no tasks are provided in the descriptor file.
 
 Contains the following sub-fields:
 
-*	**name:**
+* **name:**
   Required. Contains the task's name. Must be unique among all tasks, including those that already exist on the system and those specified in this descriptor.
 
-*	**description:**
+* **description:**
   Required. Contains a brief description of the task.
 
-*	**actions:**
+* **actions:**
   Required. Minimum length is 1. Contains the names of the actions that this task uses. Actions must either already exist on the system or be defined in this descriptor.
 
 Example:
@@ -254,17 +254,17 @@ Optional.
 
 A list of custom pipelines that will be added during component registration.
 
->**NOTE:** For convenience, a default pipeline will be created upon component registration even if not provided in the descriptor file.
+>**NOTE:** For convenience, a default pipeline will be created upon component registration if no pipelines are provided in the descriptor file.
 
 Contains the following sub-fields:
 
-*	**name:**
+* **name:**
   Required. Contains the pipeline's name. Must be unique among all pipelines, including those that already exist on the system and those specified in this descriptor.
 
-*	**description:**
+* **description:**
   Required. Contains a brief description of the pipeline.
 
-*	**tasks:**
+* **tasks:**
   Required. Minimum length is 1. Contains the names of the tasks that this pipeline uses. Tasks must either already exist on the system or be defined in this descriptor.
 
 Example:
@@ -284,9 +284,9 @@ Example:
 
 Once the descriptor file is complete, the next step is to compile your component source code, and finally, create a .tar.gz package containing the descriptor file, component library, and all other necessary files.
 
-The package should contain a top-level directory with a unique name that will (hopefully) not conflict with existing component packages that have already been developed. The top-level directory name should be the same as the componentName.
+The package should contain a top-level directory with a unique name that will (hopefully) not conflict with existing component packages that have already been developed. The top-level directory name should be the same as the `componentName`.
 
-Within the top-level directory there must be a directory named “descriptor” with the descriptor JSON file in it. Generally, the name of the file is “descriptor.json”.
+Within the top-level directory there must be a directory named “descriptor” with the descriptor JSON file in it. The name of the file must be “descriptor.json”.
 
 Example:
 ```
@@ -298,7 +298,7 @@ SampleComponent/
   lib/
 ```
 
-### Installng and registering a component
+### Installing and registering a component
 The Component Registration web page, located in the Admin section of the MPF web user interface, can be used to upload and register the component.
 
 Drag and drop the .tar.gz file containing the component onto the dropzone area of that page. The component will automatically be uploaded and registered.
@@ -311,9 +311,9 @@ If the descriptor contains custom actions, tasks, or pipelines, then they will b
 >
 >The default action will use the component’s algorithm with its default property value settings.
 The default task will use the default action.
-The default pipeline will use the default task. This will only be generated if the algorithm does not specify any `requestCollection` states.
+The default pipeline will use the default task. This will only be generated if the algorithm does not specify any `requiresCollection` states.
 
-### Unregistered a component
+### Unregistering a component
 A component can be unregistered by using the remove button on the Component Registration page.
 
-During unregistration, all services, algorithms, tasks, actions, and pipelines associated with the component are deleted.
+During unregistration, all services, algorithms, actions, tasks, and pipelines associated with the component are deleted. Additionally, all actions, tasks, and pipelines that depend on these elements are removed.
