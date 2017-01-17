@@ -1,0 +1,66 @@
+# OpenMPF API Overview
+
+The OpenMPF Application Programming Interface (API) provides a mechanism for integrating components into OpenMPF. The goals of the document are to:
+*	Provide an overview of OpenMPF and its API
+*	Define a *component* in the context of the MPF
+*	Explain the use of the API
+
+**Terminology:**
+In order to talk about OpenMPF, readers should be familiar with the following key OpenMPF-specific terms:
+
+* **Job** - An OpenMPF work unit. A job contains a list of media files and the pipeline that will be used to process that media.
+* **Pipeline** - A logical flow of processes that will be performed on a piece of media. For instance, a pipeline may perform motion tracking a video and feed the results into a face detection algorithm.
+* **Component** - An OpenMPF plugin that receives jobs (containing media), processes that media, and returns results.
+* **Detection Component** - A component that performs either detection, tracking, or classification on a piece of media.
+
+## Background
+OpenMPF consists of the Workflow Manager, a Node Manager, components, and a message passing mechanism that enables communication between the Workflow Manager and the components.
+
+### Workflow Manager
+The Workflow Manager orchestrates the flow of work within a job through the various stages of a processing pipeline. The WFM communicates with components by exchanging JMS messages via a message broker.
+
+The Workflow Manager provides work to a component by placing a request on the request queue, and it retrieves the component’s response by monitoring the appropriate response queue.
+
+>**Note:** All component messaging is abstracted within the OpenMPF Component API and component developers are not required or able to directly interact with the message queues.
+
+### Node Manager
+The Node Manager is a service that runs on each OpenMPF host that launches components. The Node Manager handles spawning the desired number of instances of a component based on the end-user's desired configuration.
+
+After the Node Manager spawns a component, the component waits for processing requests from the Workflow Manager and produces a response for each request.
+
+A user request for processing is addressed by creating a job, which consists of a collection of input media and a pipeline. These jobs are then processed by components, which are OpenMPF plugins that process the media and return results.
+
+### Components
+
+Components are identified by seven key characteristics:
+*	The *type of action* the component performs
+*	The *data* types it supports
+*	The *type of objects* it detects
+*	The *name* of the algorithm or vendor
+*	The user-configurable *properties* that the component exposes
+*	The *required states* associated with a job prior to the execution of the component
+*	The *provided states* associated with a job following the execution of the component
+
+A component’s action type corresponds to the operation which the algorithm performs.
+
+The data that a component accepts as inputs, and correspondingly produces as outputs, constrains its placement in a pipeline
+
+As depicted in the figure below, detection components accept an input media file (or segment of the data file in the case of video and audio files) and produce a collection of object detections discovered in the data.
+
+The type of objects produced depends on the input type. For example, video files produce video tracks, audio files produce audio tracks, and images produce image locations.
+
+ ![OpenMPF Component IO](img/component_io_diagram.png "OpenMPF Component IO")
+
+The OpenMPF Component Interface API presented provides developers an interface for developing new components for the MPF without requiring the developers to understand the internals of OpenMPF.
+
+The figure below depicts a high-level block diagram of the OpenMPF architecture with components.
+
+![OpenMPF System Block Diagram](img/block_diagram.png "OpenMPF System Block Diagram")
+
+The Component Registry serves as a central location for information about the components registered with the OpenMPF instance. A future goal is to develop a web page that can be used to browse the registry and display the metadata associated with each available component.
+
+OpenMPF includes a Component Executable for the Detection action type, as denoted by the blue cubes. Note that the  Component Executable is shown three times to represent three instances of that process, one for each different type of component. This executable is responsible for loading a component library based on information provided at launch time from the Node Manager.
+
+The Component Executable receives requests from the message broker, translates those requests for the component, and converts the component’s outputs into response messages for the OpenMPF.
+
+A separate Component Executable is maintained for C++ and Java components. The component library is compiled as a C++ shared object library or Java JAR and encapsulates the component's detection logic.
