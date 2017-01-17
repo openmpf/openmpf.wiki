@@ -93,7 +93,7 @@ As an alternative to extending [`MPFDetectionComponent`](#openmpf-detection-comp
 
 ## Getting Started
 
-The quickest way to get started with the OpenMPF Component API is to first read the [OpenMPF Component API Overview](API-Overview) and then review the source for the OpenMPF *Hello World* Detection Component: [**here**](/openmpf/openmpf/tree/master/mpf_components/CPP/detection/hello)
+The quickest way to get started with the OpenMPF Component API is to first read the [OpenMPF Component API Overview](API-Overview) and then [review the source](/openmpf/openmpf/tree/master/mpf_components/CPP/detection/hello) for the OpenMPF *Hello World* Detection Component.
 
 Detection components are implemented by:
 
