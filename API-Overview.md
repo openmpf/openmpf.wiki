@@ -19,18 +19,18 @@ In order to talk about OpenMPF, readers should be familiar with the following ke
 OpenMPF consists of the Workflow Manager, a Node Manager, components, and a message passing mechanism that enables communication between the Workflow Manager and the components.
 
 ### Workflow Manager
-The Workflow Manager (WFM) receives job requests from user interface and external systems through the REST API. The WFM handles each request by creating a job, which consists of a collection of input media and a pipeline. These jobs are then broken down into work requests that are handled by component services, which in turn process media and return results.
+The Workflow Manager (WFM) receives job requests from user interface and external systems through the REST API. The WFM handles each request by creating a job, which consists of a collection of input media and a pipeline. These jobs are then broken down into job requests that are handled by component services, which in turn process media and return results.
 
 The WFM orchestrates the flow of work within a job through the various stages of a processing pipeline. For each stage, the WFM communicates with the appropriate component services by exchanging JMS messages via a message broker. For example, if a pipeline consists of a motion detection stage, then the WFM will communicate with motion detection component services.
 
-The WFM provides work to a component service by placing a work request on the request queue, and it retrieves the component’s response by monitoring the appropriate response queue. The WFM may generate one or more work requests for a large video file, depending on how it segments the file into chunks. The segmentation properties can be specified system-wide using configuration files, or specified on a per-job basis.
+The WFM provides work to a component service by placing a job request on the request queue, and it retrieves the component’s response by monitoring the appropriate response queue. The WFM may generate one or more job requests for a large video file, depending on how it segments the file into chunks. The segmentation properties can be specified system-wide using configuration files, or specified on a per-job basis.
 
 >**Note:** All component messaging is abstracted within the OpenMPF Component API and component developers are not required or able to directly interact with the message queues.
 
 ### Node Manager
 The Node Manager is a process that runs on each OpenMPF node. The Node Manager handles spawning the desired number of instances of a component based on the end-user's desired configuration. Each instance is referred to as a service.
 
-After the Node Manager spawns a service, the service waits for work requests from the Workflow Manager and produces a response for each request.
+After the Node Manager spawns a service, the service waits for job requests from the Workflow Manager and produces a response for each request.
 
 ### Components
 
@@ -65,6 +65,6 @@ OpenMPF includes a Component Executable for the `DETECTION` action type, as deno
 
 One Component Executable instance is associated with each component service. For example, a motion detection service, face detection service, and text detection service will require three instances of the Component Executable process, one for each service. For another example, three motion detection services will also require three instances of the Component Executable process, one for each service. The Component Executable is abstract; it does not care what kind of detection is performed. It simply interacts with the component library through the Component API.
 
-The Component Executable receives work requests from the message broker, translates those requests for the component, and converts the component’s outputs into response messages for the OpenMPF.
+The Component Executable receives job requests from the message broker, translates those requests for the component, and converts the component’s outputs into response messages for the OpenMPF.
 
 A separate Component Executable is maintained for C++ and Java components. The component library is compiled as a C++ shared object library, or Java JAR, and encapsulates the component's detection logic.
