@@ -231,7 +231,7 @@ Sets the value of the private `run_directory` data member which contains the ful
 
 	| Parameter  | Data Type  | Description  |
 	|---|---|---|
-	| run_dir  | const string &  | Full path of the parent folder above where the component is installed. |
+	| run_dir  | `const string &`  | Full path of the parent folder above where the component is installed. |
 * Returns: void
 
 >**IMPORTANT:** `SetRunDirectory` is called by the Component Executable to set the correct path. This function should not be called within your implementation.
