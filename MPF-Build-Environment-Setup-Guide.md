@@ -23,7 +23,7 @@ The following instructions are for setting up a VM for building an MPF deploymen
     - **Type**: Linux
     - **Version**: Red Hat (64-bit)
 
-2. The recommended minimum virtual system specifications tested at are:
+2. The recommended minimum virtual system specifications tested are:
     - **Memory**: 8192MB 
     - **CPU**: 4
     - **Disk**: 40GB on a SSD.
