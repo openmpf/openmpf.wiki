@@ -57,7 +57,7 @@ The OpenMPF Component API currently supports the development of **detection comp
 Using this API, detection components can be built to provide:
 * Detection (Localizing an object)
 * Tracking (Localizing an object across multiple frames)
-* Classification (Detecting the type of object and localizing that object)
+* Classification (Detecting the type of object and optionally localizing that object)
 
 ## How Components Integrate into OpenMPF
 
