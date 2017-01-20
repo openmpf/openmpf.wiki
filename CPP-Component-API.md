@@ -677,24 +677,26 @@ Implementations are encouraged to operate in single-threaded mode. OpenMPF will 
 OpenMPF components should be stateless in operation and give identical output for a provided input.
 
 ## Component Packaging
-It is recommended that C++ components follow the following directory structure:
+It is recommended that C++ components are organized according to the following directory structure:
 
 ```
 componentName/
   config/
     // Logging and other component-specific configuration
   descriptor/
-    componentName.json
+    descriptor.json
   lib/
     libComponentName.so // Compiled component library
 ```  
 
-Once complete, built components should be built into a .tar.gz containing the contents of the directory shown above.
+Once built, components should be packaged into a .tar.gz containing the contents of the directory shown above.
 
 
 ## Logging
 
-It is recommended to use [Apache log4cxx](https://logging.apache.org/log4cxx/) for OpenMPF Component logging. Multiple instances of the same component can log to the same file. Logging content can span multiple lines.
+It is recommended to use [Apache log4cxx](https://logging.apache.org/log4cxx/) for OpenMPF Component logging. 
+
+Note that multiple instances of the same component can log to the same file. Also, logging content can span multiple lines.
 
 Log files should be output to:
 `${MPF_LOG_PATH}/${THIS_MPF_NODE}/log/<componentName>.log`
@@ -702,8 +704,8 @@ Log files should be output to:
 Each log statement must take the form:
 `DATE TIME LEVEL CONTENT`
 
- The following log LEVELs are supported:
- `FATAL, ERROR, WARN,  INFO,  DEBUG, TRACE`.
+The following log LEVELs are supported:
+`FATAL, ERROR, WARN,  INFO,  DEBUG, TRACE`.
 
 For example:
 `2016-02-09 13:42:42,341 INFO - Starting sample-component: [  OK  ]`
