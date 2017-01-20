@@ -330,7 +330,7 @@ Returns the type of object detected by the component.
 
 #### GetDetections(MPFImageJob …)
 
-Used to detect objects in image files. The MPFImageJob structure contains the data_uri specifying the location of the image file. 
+Used to detect objects in an image file. The MPFImageJob structure contains the data_uri specifying the location of the image file. 
 
 Currently, the data_uri is always a local file path. For example, "/opt/mpf/share/remote-media/test-file.jpg". This is because all media is copied to the OpenMPF server before the job is executed.
 
@@ -356,7 +356,7 @@ Currently, the data_uri is always a local file path. For example, "/opt/mpf/shar
 
 #### GetDetections(MPFVideoJob …)
 
-Used to detect objects in a video. Prior to being sent to the component, videos are split into logical "segments" of video data and each segment (containing a range of frames) is assigned to a different job. Components are not guaranteed to receive requests in any order. For example, the first request processed by a component might receive a request for frames 300-399 of a Video A, while the next request may cover frames 900-999 of a Video B.
+Used to detect objects in a video file. Prior to being sent to the component, videos are split into logical "segments" of video data and each segment (containing a range of frames) is assigned to a different job. Components are not guaranteed to receive requests in any order. For example, the first request processed by a component might receive a request for frames 300-399 of a Video A, while the next request may cover frames 900-999 of a Video B.
 
 * Function Definition:
 
@@ -383,7 +383,7 @@ Used to detect objects in a video. Prior to being sent to the component, videos 
 
 #### GetDetections(MPFAudioJob …)
 
-Used to detect objects in audio files. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
+Used to detect objects in an audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Function Definition:
 
@@ -442,14 +442,14 @@ Structure containing information about about a job to be performed on a piece of
 	|---|---|---|
 	|  job_name <a name="job-name"></a> | `const string  &` | A specific name given to the job by the OpenMPF framework. This value may be used, for example, for logging and debugging purposes.  |
 	| data_uri <a name="data-uri"></a> | `const string  &` | The URI of the input media file to be processed. Currently, this is a file path. For example, "/opt/mpf/share/remote-media/test-file.avi". |
-	| job_properties <a name="job-properties"></a> | `const Properties &` | Contains a map of <`string, string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in [Packaging and Registering a Component](https://github.com/openmpf/openmpf/wiki/Packaging-and-Registering-a-Component). Values are determined by an end user when creating a pipeline. <br/><br/> Note: Only those property values specified by the user will be in the job_properties map; for properties not contained in the map, the component must use a default value. |
-	| media_properties <a name="media-properties"></a> | `const Properties &` | Contains a map of `<string, string`> of metadata about the media associated with the job. The entries in the map vary depend on the job type and are defined in the description for each type-specific job structure below. |
+	| job_properties <a name="job-properties"></a> | `const Properties &` | Contains a map of <`string, string`> which represents the property name and the property value. The key corresponds to the property name specified in the component registration file described in [Packaging and Registering a Component](https://github.com/openmpf/openmpf/wiki/Packaging-and-Registering-a-Component). Values are determined when creating a pipeline or when submitting a job. <br/><br/> Note: The job_properties map may not contain the full set of job properties. For properties not contained in the map, the component must use a default value. |
+	| media_properties <a name="media-properties"></a> | `const Properties &` | Contains a map of `<string, string`> of metadata about the media associated with the job. The entries in the map vary depending on the type of media. Refer to the type-specific job structures below. |
 
 
 #### MPFImageJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing data used for detection of objects in image files.
+Structure containing data used for detection of objects in an image file.
 
 * Constructor(s):
 
@@ -472,7 +472,7 @@ Structure containing data used for detection of objects in image files.
 #### MPFVideoJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing data used for detection of objects in video files.
+Structure containing data used for detection of objects in a video file.
 
 * Constructor(s):
 
@@ -503,7 +503,7 @@ Structure containing data used for detection of objects in video files.
 #### MPFAudioJob
 Extends [`MPFJob`](#mpfjob)
 
-Structure containing data used for detection of objects in video files. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
+Structure containing data used for detection of objects in an audio file. Currently, audio files are not logically segmented, so a job will contain the entirety of the audio file.
 
 * Constructor(s):
 
@@ -522,8 +522,8 @@ Structure containing data used for detection of objects in video files. Currentl
 	|---|---|---|
 	|  job_name | `const string &` | See [MPFJob.job_name](#job-name) for description.  |
 	| data_uri  | `const string &` | See [MPFJob.data_uri](#data-uri) for description. |
-	|  start_time | `const int`  | The time (0-based index, in ms) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
-	| stop_time  | `const int`  | The time (0-based index, in ms) associated with the end of the segment of the audio file that should be processed to look for detections. |
+	|  start_time | `const int`  | The time (0-based index, in milliseconds) associated with the beginning of the segment of the audio file that should be processed to look for detections.  |
+	| stop_time  | `const int`  | The time (0-based index, in milliseconds) associated with the end of the segment of the audio file that should be processed to look for detections. |
 	| job_properties | `const Properties &` | See [MPFJob.job_properties](#job-properties) for description. |
 	| media_properties | `const Properties &` | See [MPFJob.media_properties](#media-properties) for description.<br /> <br />Includes the following key-value pair:<ul><li>`DURATION` : length of audio file in milliseconds</li></ul> |
 
@@ -531,7 +531,7 @@ Structure containing data used for detection of objects in video files. Currentl
 
 #### MPFImageLocation
 
-Structure used to store the location of detected objects in an image.
+Structure used to store the location of detected objects in a image file.
 
 * Constructor(s):
 
@@ -554,7 +554,7 @@ Structure used to store the location of detected objects in an image.
 	| width | `int` | The width of the detected object. If the detection consists of the entire image, use 0. |
 	| height | `int` | The height of the detected object. If the detection consists of the entire image, use 0. |
 	| confidence | `float` | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-	| detection_properties | `Properties &` | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+	| detection_properties | `Properties &` | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For best practice, keys should be in all CAPS. |
 
 > **EXAMPLE - Using detection_properties**: A component that performs generic object classification could add an entry to the detection_properties which corresponds to the type of object detected.
 >```c++
@@ -569,7 +569,7 @@ Structure used to store the location of detected objects in an image.
 
 #### MPFVideoTrack
 
-Structure used to store the location of detected objects in an image.
+Structure used to store the location of detected objects in a video file.
 
 * Constructor:
 
@@ -590,7 +590,7 @@ Structure used to store the location of detected objects in an image.
 	| stop_frame| `int` | The last frame number (0-based index) that contained the detected object. |
 	| frame_locations| `map<int, MPFImageLocation>` | A map of individual detections. The key for each map entry is the frame number where the detection was generated, and the value is a [`MPFImageLocation`](mpfimagelocation) calculated as if that frame was a still image. Note that a key-value pair is *not* required for every frame between the track start frame and track stop frame. |
 	| confidence | `float` | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-	| detection_properties | `Properties &` | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+	| detection_properties | `Properties &` | Optional additional information about the detected object. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For best practice, keys should be in all CAPS. |
 
 > **EXAMPLE - Using detection_properties**: A component that detects text could add an entry to the detection_properties map where the key is `TRANSCRIPTION` and the value is a string representing the text found in the video segment.
 >```c++
@@ -604,7 +604,7 @@ Structure used to store the location of detected objects in an image.
 
 #### MPFAudioTrack
 
-Structure used to store the location of detected objects in an image.
+Structure used to store the location of detected objects in an audio file.
 
 * Constructor(s):
 
@@ -623,39 +623,39 @@ Structure used to store the location of detected objects in an image.
 	| start_time| `int` | The time (0-based index, in ms) when the audio detection event started.  |
 	| stop_time| `int` | The time (0-based index, in ms) when the audio detection event stopped. |
 	| confidence | `float` | Represents the "quality" of the detection. Range:[0.0(low-quality), 1.0(high-quality)]. If the component is unable to supply a confidence value, it should return -1.0. |
-	| detection_properties | `Properties &` | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the Properties map. For best practice, keys should be in all CAPS. |
+	| detection_properties | `Properties &` | Optional additional information about the detection. There is no restriction on the keys or the number of entries that can be added to the detection_properties map. For best practice, keys should be in all CAPS. |
 
 ### Enumeration Types
 
 #### MPFDetectionError
 
-Enum used to indicate the status of a `GetDetections` call. A component is not required to support all error types .
+Enum used to indicate the status of a `GetDetections` call. A component is not required to support all error types.
 
 |  ENUM  |   Description  |
 |---|---|
 | MPF_DETECTION_SUCCESS  | The execution of any component function has completed normally with no errors.       |
 | MPF_OTHER_DETECTION_ERROR_TYPE | The component function has failed for a reason that is not captured by any of the other error codes. |
 | MPF_DETECTION_NOT_INITIALIZED | The initialization of the component, or the initialization of any of its dependencies, has failed for any reason. |
-| MPF_UNRECOGNIZED_DATA_TYPE | The media data type received by a component is not one of the values contained in the MPFDetectionDataType enum.  Note that this failure is normally caught by the component executable, before a job is passed to the component. |
-| MPF_UNSUPPORTED_DATA_TYPE | The job passed to a component requests processing of a job of an unsupported type. For instance, a component that is only capable of processing audio files should return this code if a video or image job processing request is received. |
+| MPF_UNRECOGNIZED_DATA_TYPE | The media data type received by a component is not one of the values contained in the MPFDetectionDataType enum.  Note that this failure is normally caught by the component executable, before a job is passed to the component logic. |
+| MPF_UNSUPPORTED_DATA_TYPE | The job passed to a component requests processing of a job of an unsupported type. For instance, a component that is only capable of processing audio files should return this error code if a video or image job request is received. |
 | MPF_INVALID_DATAFILE_URI | The string containing the URI location of the input data file is invalid or empty. |
 | MPF_COULD_NOT_OPEN_DATAFILE | The data file to be processed could not be opened for any reason, such as a permissions failure, or an unreachable URI. |
 | MPF_COULD_NOT_READ_DATAFILE | There is a failure reading data from a successfully opened input data file. |
 | MPF_FILE_WRITE_ERROR | The component received a failure for any reason when attempting to write to a file. |
-| MPF_IMAGE_READ_ERROR | The component failed in reading image data provided by the URI. For example, it might indicate the failure of a call to `MPFImageReader::GetImage()`, or `cv::imread()`. |
+| MPF_IMAGE_READ_ERROR | The component failed to read the image provided by the URI. For example, it might indicate the failure of a call to `MPFImageReader::GetImage()`, or `cv::imread()`. |
 | MPF_BAD_FRAME_SIZE | The frame data retrieved has an incorrect or invalid frame size. For example, if a call to `cv::imread()` returns a frame of data with either the number of rows or columns less than or equal to 0. |
 | MPF_BOUNDING_BOX_SIZE_ERROR | The calculation of a detection location bounding box has failed. For example, a component may be using an external library to detect objects, but the bounding box returned by that library lies partially outside the frame boundaries. |
 | MPF_INVALID_FRAME_INTERVAL | An invalid or unsupported frame interval was received. |
-| MPF_INVALID_START_FRAME | The component received an invalid start frame number. For example, if the start frame is less than zero, or greater than the stop frame, this code should be used. |
-| MPF_INVALID_STOP_FRAME | The component receives an invalid stop frame number. For example, if the stop frame is less than the start frame, or greater than the number of the last frame in a video segment, this code should be used. |
-| MPF_DETECTION_FAILED | General failure of a detection algorithm.  This does not indicate the simple lack of detections found in the media, but rather a break down in the algorithm that makes it impossible to continue to try to detect objects. |
-| MPF_DETECTION_TRACKING_FAILED | General failure of a tracking algorithm.  This does not indicate the simple lack of tracks generated for the media, but rather a break down in the algorithm that makes it impossible to continue to try to track objects. |
+| MPF_INVALID_START_FRAME | The component received an invalid start frame number. For example, if the start frame is less than zero, or greater than the stop frame, this error code should be used. |
+| MPF_INVALID_STOP_FRAME | The component receives an invalid stop frame number. For example, if the stop frame is less than the start frame, or greater than the number of the last frame in a video segment, this error code should be used. |
+| MPF_DETECTION_FAILED | General failure of a detection algorithm.  This does not indicate a lack of detections found in the media, but rather a break down in the algorithm that makes it impossible to continue to try to detect objects. |
+| MPF_DETECTION_TRACKING_FAILED | General failure of a tracking algorithm.  This does not indicate a lack of tracks generated for the media, but rather a break down in the algorithm that makes it impossible to continue to try to track objects. |
 | MPF_INVALID_PROPERTY | The component received a property that is unrecognized or has an invalid/out-of-bounds value. |
 | MPF_MISSING_PROPERTY | The component received a job that is missing a required property. |
-| MPF_JOB_PROPERTY_IS_NOT_INT | A job property was received that is supposed to be of integer type, but it is of some other type, such as a boolean or floating point value. |
-| MPF_JOB_PROPERTY_IS_NOT_FLOAT | A job property was received that is supposed to be of floating point type, but it is of some other type, such as a boolean value. |
-| MPF_INVALID_ROTATION | The component received a job that requests rotation of the media, but the rotation value given is not in the set of acceptable values.  If the component is using the MPF::COMPONENT::FrameRotator class, this set is {0, 90, 180, 270}. |
-| MPF_MEMORY_ALLOCATION_FAILED | The component fails to allocate memory for any reason. |
+| MPF_JOB_PROPERTY_IS_NOT_INT | A job property is supposed to be an integer type, but it is of some other type, such as a boolean or a floating point value. |
+| MPF_JOB_PROPERTY_IS_NOT_FLOAT | A job property is supposed to be a floating point type, but it is of some other type, such as a boolean value. |
+| MPF_INVALID_ROTATION | The component received a job that requests rotation of the media, but the rotation value given is not in the set of acceptable values.  If the component is using the MPF::COMPONENT::FrameRotator class, the set of acceptable values is {0, 90, 180, 270}. |
+| MPF_MEMORY_ALLOCATION_FAILED | The component failed to allocate memory for any reason. |
 
 ### Utility Classes
 
