@@ -101,7 +101,7 @@ Detection components are implemented by:
 1. Extending [`MPFDetectionComponent`](#openmpf-detection-component-api).
 2. Building the component into a shared object library. (See [HelloWorld CMakeLists.txt](/openmpf/openmpf/blob/master/mpf_components/CPP/detection/hello/CMakeLists.txt)).
 3. Packaging the component into an OpenMPF-compliant .tar.gz file. (See [Component Packaging](#component-packaging)).
-4. Registering the component with OpenMPF (see [Component Registration Guide](https://github.com/openmpf/openmpf/wiki/Packaging-and-Registering-a-Component)).
+4. Registering the component with OpenMPF (see [Packaging and Registering a Component](https://github.com/openmpf/openmpf/wiki/Packaging-and-Registering-a-Component)).
 
 # OpenMPF API Specification
 
