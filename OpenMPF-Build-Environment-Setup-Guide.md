@@ -2,24 +2,24 @@
 
 # General Information
 
-The Media Processing Framework (MPF) software is distributed as a raw source code package. The reason for this methodology is to allow for publishing under the Apache license to support broad utilization and use-cases. Several of the underlying dependencies can be compiled in ways that introduce copyleft licenses or patent restrictions. Thus, this approach allows the MPF to be built for a variety of use cases and in the general sense, utilized readily for non-commercial in-house use.
+The Open Media Processing Framework (OpenMPF) software is distributed as a raw source code package. The reason for this methodology is to allow for publishing under the Apache license to support broad utilization and use-cases. Several of the underlying dependencies can be compiled in ways that introduce copyleft licenses or patent restrictions. Thus, this approach allows the OpenMPF to be built for a variety of use cases and in the general sense, utilized readily for non-commercial in-house use.
 
-> **IMPORTANT:** It is the responsibility of the end users who follow this guide, and otherwise build the MPF software to create an executable, to abide by all of the non-commercial and re-distribution restrictions imposed by the dependencies that the MPF software uses. Building the MPF and linking in these dependencies at build time or run time results in creating a derivative work under the terms of the GNU General Public License. Refer to the About page within the MPF for more information about these dependencies.
+> **IMPORTANT:** It is the responsibility of the end users who follow this guide, and otherwise build the OpenMPF software to create an executable, to abide by all of the non-commercial and re-distribution restrictions imposed by the dependencies that the OpenMPF software uses. Building the OpenMPF and linking in these dependencies at build time or run time results in creating a derivative work under the terms of the GNU General Public License. Refer to the About page within the OpenMPF for more information about these dependencies.
 
-This guide provides comprehensive instructions for setting up a build environment and generating an MPF deployment package that contains the executable form of the software. This package is self-contained so that it can be installed on a minimal CentOS 7 system without Internet connectivity.
+This guide provides comprehensive instructions for setting up a build environment and generating an OpenMPF deployment package that contains the executable form of the software. This package is self-contained so that it can be installed on a minimal CentOS 7 system without Internet connectivity.
 
 # Set Up the Minimal CentOS 7 VM
 
-The following instructions are for setting up a VM for building an MPF deployment package. This VM is not necessarily a machine on which the MPF will be deployed and run. Those machines may have other requirements. For more information refer to the (TODO: insert working link) [MPF Installation Guide](insert-link-here).
+The following instructions are for setting up a VM for building an OpenMPF deployment package. This VM is not necessarily a machine on which the OpenMPF will be deployed and run. Those machines may have other requirements. For more information refer to the (TODO: insert working link) [OpenMPF Installation Guide](insert-link-here).
 
 - This guide assumes a starting point of CentOS 7 with a minimal installation.
 - At the time of writing this, the available minimal .iso file is CentOS-7-x86_64-Minimal-1511.iso. It should be downloaded from <https://www.centos.org/download/> prior to starting these steps.
 - Oracle Virtual Box 5.0.20-106931 is used as the virtualization platform. Another platform such as VMware or a physical system can be used but are not explicitly tested.
 
->**NOTE:** You may need to utilize different parameters to suit your operating environment, these parameters utilized for MPF test and build environments.
+>**NOTE:** You may need to utilize different parameters to suit your operating environment, these parameters utilized for OpenMPF test and build environments.
 
 1. Create a new VM with these settings:
-    - **Name**: ’MPF Build’. (This guide assumes the name ‘MPF Build’, but any name can be used.)
+    - **Name**: ’OpenMPF Build’. (This guide assumes the name ‘OpenMPF Build’, but any name can be used.)
     - **Type**: Linux
     - **Version**: Red Hat (64-bit)
 
@@ -35,16 +35,16 @@ The following instructions are for setting up a VM for building an MPF deploymen
 
 # Installing CentOS 7
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)** for instructions to configure the yum package manager before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#proxy-configuration)** for instructions to configure the yum package manager before continuing.
 
-1. Open the ‘Settings’ for the MPF Build VM.
+1. Open the ‘Settings’ for the OpenMPF Build VM.
 - Select the ‘Storage’ menu item.
 - In the ‘Storage Tree’ section under the ‘Controller: IDE’ item, select the optical disc icon.
 - Under the ‘Attributes’ section, select the optical disc icon with a small black arrow. This will bring up a menu.
 - Select ‘Choose Virtual Optical Disc file…’
 - Choose the ‘CentOS-7-x86_64-Minimal-1511.iso’ file.
-- Press the ‘OK’ button to exit the MPF Build VM settings.
-- Right click on the MPF Build VM and select ‘Start’ and ‘Normal Start’. A new window will open with the running VM.
+- Press the ‘OK’ button to exit the OpenMPF Build VM settings.
+- Right click on the OpenMPF Build VM and select ‘Start’ and ‘Normal Start’. A new window will open with the running VM.
 - On the ‘CentOS 7’ screen, select ‘Install CentOS 7’ with the keyboard and press the Enter key.
 - Select the appropriate language and press the ‘Continue’ button.
 - On the ‘Installation Summary’ screen, select the ‘Installation Destination’ icon.
@@ -81,7 +81,7 @@ The following instructions are for setting up a VM for building an MPF deploymen
 - At the login prompt, login as user ‘mpf’ and password ‘mpf’.
 - Switch user to root with this command:
     - `sudo su –`
-- On your host system in the Virtual Box Application, select the MPF Build VM menu item ‘Devices’ and then ‘Insert Guest Additions CD image…’
+- On your host system in the Virtual Box Application, select the OpenMPF Build VM menu item ‘Devices’ and then ‘Insert Guest Additions CD image…’
 - Install the Virtual Box Guest Additions:
     - `mount /dev/cdrom /mnt`
     - `cd /mnt`
@@ -100,12 +100,12 @@ The following instructions are for setting up a VM for building an MPF deploymen
 - Press the 'Start using CentOS Linux' button.
 - Close the 'Getting Started' window that appears.
 - On the desktop, right click the 'VBOXADDITIONS_5.0.22_108108' icon and select 'Eject'.
-- On your host system in the Virtual Box Application, select the MPF Build VM menu item ‘Devices’, then ‘Shared Clipboard’, then "Bidirectional". This will enable the ability to copy and paste commands from this document into the VM.
-- On your host system in the Virtual Box Application, select the MPF Build VM menu item ‘Devices’, then ‘Drag and Drop’, then "Bidirectional". This will enable the ability to drag files from the host system to the guest VM.
+- On your host system in the Virtual Box Application, select the OpenMPF Build VM menu item ‘Devices’, then ‘Shared Clipboard’, then "Bidirectional". This will enable the ability to copy and paste commands from this document into the VM.
+- On your host system in the Virtual Box Application, select the OpenMPF Build VM menu item ‘Devices’, then ‘Drag and Drop’, then "Bidirectional". This will enable the ability to drag files from the host system to the guest VM.
 
-# Set Up the MPF Build Environment
+# Set Up the OpenMPF Build Environment
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure the yum package manager before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure the yum package manager before continuing.
 
 At the time of writing, all URLs provided in this section were verified as working.
 
@@ -113,8 +113,8 @@ At the time of writing, all URLs provided in this section were verified as worki
 
 Open a terminal window and perform the following steps:
 
-- Copy the MPF source archive (provided separately) to the path `/home/mpf` on the VM. This can be accomplished in several ways, including the use of a shared folder, SCP, or drag and drop from the host system. For more information on configuring a shared folder in a Virtual Box VM, please see the developer's documentation (<https://www.virtualbox.org/manual/ch04.html#sharedfolders>).
-- Extract the MPF source archive. This will create a /home/mpf/mpf directory which contains the source code:
+- Copy the OpenMPF source archive (provided separately) to the path `/home/mpf` on the VM. This can be accomplished in several ways, including the use of a shared folder, SCP, or drag and drop from the host system. For more information on configuring a shared folder in a Virtual Box VM, please see the developer's documentation (<https://www.virtualbox.org/manual/ch04.html#sharedfolders>).
+- Extract the OpenMPF source archive. This will create a /home/mpf/mpf directory which contains the source code:
     - `tar xvzf mpf-*-source.tar.gz -C /home/mpf/`
 - Copy the mpf user profile script from the extracted source code:
     - `sudo cp /home/mpf/mpf/trunk/mpf-install/src/main/scripts/mpf-profile.sh /etc/profile.d/mpf.sh`
@@ -146,7 +146,7 @@ Open a terminal window and perform the following steps:
     - `. /etc/profile.d/mpf.sh`
 - Create the MPF ldconfig file:
     - `sudo touch /etc/ld.so.conf.d/mpf-x86_64.conf`
-- Add /apps/install/lib to the MPF ldconfig file:
+- Add /apps/install/lib to the OpenMPF ldconfig file:
     - `sudo sh -c 'echo "/apps/install/lib" >> /etc/ld.so.conf.d/mpf-x86_64.conf'`
 - Update the shared library cache:
     - `sudo ldconfig`
@@ -159,7 +159,7 @@ The following RPM packages will need to be downloaded and installed. Use of the 
 
 ## Binary Packages
 
-> **NOTE:** If your environment is behind a proxy server that performs SSL inspection, please read the appendix section **[SSL Inspection](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#ssl-inspection)** before continuing.
+> **NOTE:** If your environment is behind a proxy server that performs SSL inspection, please read the appendix section **[SSL Inspection](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#ssl-inspection)** before continuing.
 
 The following binary packages will need to be downloaded and installed:
 
@@ -230,12 +230,12 @@ The following binary packages will need to be downloaded and installed:
 1. C Foreign Function Interface (CFFI):
     - `cd /home/mpf`
     - `sudo -E easy_install -U cffi`
-- MPF Administrative Tools:
+- OpenMPF Administrative Tools:
     - `sudo -E pip install /home/mpf/mpf/trunk/bin/mpf-scripts`
 
 ## Building Dependencies
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure git before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure git before continuing.
 
 The following source packages will need to be downloaded, built, and installed:
 
@@ -625,7 +625,7 @@ daemonize yes
 
 **Generate a self-signed certificate and keystore**
 
-> **NOTE:**  A valid keystore is required to run the MPF with HTTPS support. These instructions will generate a keystore that should be used for local builds only. When deploying MPF, a keystore containing a valid certificate trust chain should be used.
+> **NOTE:**  A valid keystore is required to run the OpenMPF with HTTPS support. These instructions will generate a keystore that should be used for local builds only. When deploying the OpenMPF, a keystore containing a valid certificate trust chain should be used.
 
 - Open a new terminal window.
 -  `sudo systemctl stop tomcat7`
@@ -671,7 +671,7 @@ daemonize yes
 If running Tomcat from an IDE, such as IntelliJ, then `-Dtransport.guarantee="CONFIDENTIAL" -Dweb.rest.protocol="https"` should be added at the end of the Tomcat VM arguments for your Tomcat run configuration. It is not necessary to add these arguments when running tomcat from the command line or a systemd command because of configured `CATALINA_OPTS` variable.
 
 ## (Optional) HTTP Configuration
-The MPF can also be run using HTTP instead of HTTPS.
+The OpenMPF can also be run using HTTP instead of HTTPS.
 - Open the file `/opt/apache-tomcat/conf/server.xml` in a text editor.
 - Below the commented out section on lines 87 through 90, remove the following lines if they exist:
 
@@ -695,7 +695,7 @@ The MPF can also be run using HTTP instead of HTTPS.
 
 ## Adding Additional Maven Dependencies
 
-Some Maven dependencies needed for the MPF were not publicly available at the time this guide was written. These have been provided in addition to the MPF source code archive. These steps assume the archive `mpf-maven-deps.tar.gz` is at `/home/mpf/mpf-maven-deps.tar.gz`.
+Some Maven dependencies needed for the OpenMPF were not publicly available at the time this guide was written. These have been provided in addition to the OpenMPF source code archive. These steps assume the archive `mpf-maven-deps.tar.gz` is at `/home/mpf/mpf-maven-deps.tar.gz`.
 
 1. Set up the local Maven repository:
     - `cd /home/mpf`
@@ -703,29 +703,29 @@ Some Maven dependencies needed for the MPF were not publicly available at the ti
 2. Extract the archive to the local Maven repository:
     - `tar xvzf mpf-maven-deps.tar.gz -C /home/mpf/.m2/repository/`
 
-# Building and Packaging the MPF
+# Building and Packaging the OpenMPF
 
-> **IMPORTANT:** The `CreateCustomPackage.pl` script used in this section assumes dependency packages needed for deployment are present in their correct location under `/mpfdata/ansible/install/repo/`. For a list of dependencies required for a standard MPF package, please see the appendix section **[Third-party RPMs, tars, and Python Pip packages included with an MPF Package](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#third-party-rpms-tars-and-python-pip-packages-included-with-an-mpf-package)**.
+> **IMPORTANT:** The `CreateCustomPackage.pl` script used in this section assumes dependency packages needed for deployment are present in their correct location under `/mpfdata/ansible/install/repo/`. For a list of dependencies required for a standard OpenMPF package, please see the appendix section **[Third-party RPMs, tars, and Python Pip packages included with an OpenMPF Package](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#third-party-rpms-tars-and-python-pip-packages-included-with-an-openmpf-package)**.
 
-The MPF uses Apache Maven to automate software builds. The `mvn` commands in this guide are assumed to be run at the command line.
+The OpenMPF uses Apache Maven to automate software builds. The `mvn` commands in this guide are assumed to be run at the command line.
 
 ## Build Environment
 
-The MPF packaging script makes use of a directory /mpfdata with the following structure:
+The OpenMPF packaging script makes use of a directory /mpfdata with the following structure:
 
 ```
   mpfdata - the top level directory containing the structure and non-source code artifacts to be packaged for distribution.
   ├── ansible
   │   └── install
   │       └── repo
-  │           ├── extComponents - External component archives included with the MPF.
-  │           ├── files - Any other uncategorized files needed by the MPF.
-  │           ├── pip - Dependency packages needed for the MPF administration scripts. Installed with Python pip during deployment.
-  │           ├── rpms - Contains all of the RPM packages needed for installing and running the MPF. Installed with the yum package manager during deployment.
-  │           │   ├── management - RPM  packages needed for the MPF deployment process.
-  │           │   ├── mpf - The MPF RPM packages.
-  │           │   └── mpf-deps - RPM packages needed by the MPF.
-  │           └── tars - Binary packages in tar archives needed by the MPF.
+  │           ├── extComponents - External component archives included with the OpenMPF.
+  │           ├── files - Any other uncategorized files needed by the OpenMPF.
+  │           ├── pip - Dependency packages needed for the OpenMPF administration scripts. Installed with Python pip during deployment.
+  │           ├── rpms - Contains all of the RPM packages needed for installing and running the OpenMPF. Installed with the yum package manager during deployment.
+  │           │   ├── management - RPM  packages needed for the OpenMPF deployment process.
+  │           │   ├── mpf - The OpenMPF RPM packages.
+  │           │   └── mpf-deps - RPM packages needed by the OpenMPF.
+  │           └── tars - Binary packages in tar archives needed by the OpenMPF.
   └── releases - Contains the release package(s) that will be built.
 ```
 
@@ -741,9 +741,9 @@ Create the build environment structure:
 - `sudo mkdir /mpfdata/releases`
 - `sudo chown -R mpf:mpf /mpfdata`
 
-## Build the Open Source MPF Package
+## Build the Open Source OpenMPF Package
 
-Follow the instructions in the **Build the MPF Package** section below. Use the following values:
+Follow the instructions in the **Build the OpenMPF Package** section below. Use the following values:
 
 #### `<cppComponents>`
 
@@ -753,9 +753,9 @@ Follow the instructions in the **Build the MPF Package** section below. Use the 
 
 `./config_files/mpf-open-source-package.json`
 
-## Build the MPF Package
+## Build the OpenMPF Package
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Maven before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Maven before continuing.
 
 1. Remove the development properties file:
     - `cd /home/mpf/mpf`
@@ -769,14 +769,14 @@ Follow the instructions in the **Build the MPF Package** section below. Use the 
     - `cd /home/mpf/mpf/trunk/jenkins/scripts`
     - `perl CreateCustomPackage.pl /home/mpf/mpf master 0 <configFile>`
 4. The package `mpf-complete-0.8.0+master-0.tar.gz` will be under `/mpfdata/releases/`.
-5. (Optional) Copy the development properties file back if you wish to run the MPF on the MPF Build VM:
+5. (Optional) Copy the development properties file back if you wish to run the OpenMPF on the OpenMPF Build VM:
     - `cp /home/mpf/mpf/trunk/workflow-manager/src/main/resources/properties/mpf-private-example.properties /home/mpf/mpf/trunk/workflow-manager/src/main/resources/properties/mpf-private.properties`
 
-# (Optional) Testing the MPF
+# (Optional) Testing the OpenMPF
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Firefox before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Firefox before continuing.
 
-Run these commands to build the MPF and run the integration tests:
+Run these commands to build the OpenMPF and run the integration tests:
 
 - `cd /home/mpf/mpf`
 - Copy the development properties file into place:
@@ -803,9 +803,9 @@ Run these commands to build the MPF and run the integration tests:
 
 # (Optional) Building and running the web application
 
-> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Firefox before continuing.
+> **NOTE:** If your build environment is behind a proxy server, please read the appendix section **[Proxy Configuration](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#proxy-configuration)**  for instructions to configure Firefox before continuing.
 
-Run these commands to build the MPF and launch the web application:
+Run these commands to build the OpenMPF and launch the web application:
 
 - `cd /home/mpf/mpf`
 - Copy the development properties file into place:
@@ -836,11 +836,11 @@ INFO: Server startup in 39030 ms
 
 After startup, the workflow-manager will be available at <http://localhost:8080/workflow-manager>. Connect to this URL with FireFox. Chrome is also supported, but is not pre-installed on the VM.
 
-If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [MPF User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [MPF Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
+If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [OpenMPF User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [OpenMPF Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
 
 > **NOTE:** Through the use of port forwarding, the workflow-manager can also be accessed from your guest operating system. Please see the Virtual Box documentation <https://www.virtualbox.org/manual/ch06.html#natforward> for configuring port forwarding.
 
-The preferred method to start and stop services for MPF is with the `mpf start` and `mpf stop` commands. For additional information on these commands, please see the (TODO: insert working link) [Command Line Tools](insert-link-here) section of the (TODO: insert working link) [MPF Admin Manual](insert-link-here). These will start and stop ActiveMQ, MySQL, Redis, node-manager, and Tomcat, respectively. Alternatively, to perform these actions manually, the following commands can be used in a terminal window:
+The preferred method to start and stop services for OpenMPF is with the `mpf start` and `mpf stop` commands. For additional information on these commands, please see the (TODO: insert working link) [Command Line Tools](insert-link-here) section of the (TODO: insert working link) [OpenMPF Admin Manual](insert-link-here). These will start and stop ActiveMQ, MySQL, Redis, node-manager, and Tomcat, respectively. Alternatively, to perform these actions manually, the following commands can be used in a terminal window:
 
 **Starting**
 
@@ -874,9 +874,9 @@ sudo systemctl stop mysqld
     - **username:** admin
     - **password:** mpfadm
 
-# Deploying the MPF
+# Deploying the OpenMPF
 
-Please see the (TODO: insert working link) [MPF Installation Guide](insert-link-here).
+Please see the (TODO: insert working link) [OpenMPF Installation Guide](insert-link-here).
 
 ---
 
@@ -884,7 +884,7 @@ Please see the (TODO: insert working link) [MPF Installation Guide](insert-link-
 
 # Known Issues
 
-The following are known issues that are related to setting up and running the MPF on a build VM. For a more complete list of known issues, please see the (TODO: insert working link) [MPF Release Notes](insert-link-here).
+The following are known issues that are related to setting up and running the OpenMPF on a build VM. For a more complete list of known issues, please see the (TODO: insert working link) [OpenMPF Release Notes](insert-link-here).
 
 **Test Exceptions**
 
@@ -917,9 +917,9 @@ java.lang.InterruptedException: null
 
 This does not necessarily indicate any type of software bug. The most likely cause for this message is that a test has timed out. Increasing the available system resources or increasing the test timeout values may help.
 
-**Time Differences Between MPF Nodes**
+**Time Differences Between OpenMPF Nodes**
 
-When installing MPF on multiple nodes, an NTP service should be set up on each of the systems in the cluster so that their times are synchronized. Otherwise, the log viewer may behave incorrectly when it updates in real time.
+When installing the OpenMPF on multiple nodes, an NTP service should be set up on each of the systems in the cluster so that their times are synchronized. Otherwise, the log viewer may behave incorrectly when it updates in real time.
 
 # Proxy Configuration
 
@@ -974,7 +974,7 @@ Before using Maven, it may be necessary to configure it to work with your enviro
 
 # SSL Inspection
 
-If your build environment is behind a proxy server that performs SSL inspection, some applications and tools will need to be configured to accommodate it. The following steps will add trusted certificates to the MPF VM.
+If your build environment is behind a proxy server that performs SSL inspection, some applications and tools will need to be configured to accommodate it. The following steps will add trusted certificates to the OpenMPF VM.
 
 Additional information on Java keytool can be found at <https://docs.oracle.com/javase/8/docs/technotes/tools/unix/keytool.html>.
 
@@ -1028,9 +1028,9 @@ Alternatively, if adding certificates is not an option or difficulties are encou
 - Save and close the file.
 - `. /etc/profile.d/mpf.sh`
 
-# Third-party RPMs, Tars, and Python Pip packages included with an MPF Package
+# Third-party RPMs, Tars, and Python Pip packages included with an OpenMPF Package
 
-As with the MPF Build VM, the MPF deployment package is targeted for a minimal install of CentOS 7. The **[Package Lists](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide#package-lists)** section below lists required third-party dependencies that are packaged with the MPF installation files by the `CreateCustomPackage.pl` script. Depending on which dependencies are already installed on your target system(s), some or all of these dependencies may not be needed. The script will only add the dependencies present in the `/mpfdata/ansible/install/repo/` directory to the package.
+As with the OpenMPF Build VM, the OpenMPF deployment package is targeted for a minimal install of CentOS 7. The **[Package Lists](https://github.com/openmpf/openmpf/wiki/OpenMPF-Build-Environment-Setup-Guide#package-lists)** section below lists required third-party dependencies that are packaged with the OpenMPF installation files by the `CreateCustomPackage.pl` script. Depending on which dependencies are already installed on your target system(s), some or all of these dependencies may not be needed. The script will only add the dependencies present in the `/mpfdata/ansible/install/repo/` directory to the package.
 
 The following commands can be used to populate the dependency packages into the `/mpfdata/ansible/install/repo` directory:
 
@@ -1279,7 +1279,7 @@ The following commands can be used to populate the dependency packages into the 
 
 # Build and Test Environment
 
-When developing for the MPF, you may find the following collaboration and continuous integration tools helpful.
+When developing for the OpenMPF, you may find the following collaboration and continuous integration tools helpful.
 
 **Jenkins**
 
