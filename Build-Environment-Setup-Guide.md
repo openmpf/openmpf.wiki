@@ -144,7 +144,7 @@ Open a terminal window and perform the following steps:
 - Add /apps/install/bin to the system PATH variable:
     - `sudo sh -c 'echo "PATH=\$PATH:/apps/install/bin" >> /etc/profile.d/mpf.sh'`
     - `. /etc/profile.d/mpf.sh`
-- Create the MPF ldconfig file:
+- Create the OpenMPF ldconfig file:
     - `sudo touch /etc/ld.so.conf.d/mpf-x86_64.conf`
 - Add /apps/install/lib to the OpenMPF ldconfig file:
     - `sudo sh -c 'echo "/apps/install/lib" >> /etc/ld.so.conf.d/mpf-x86_64.conf'`
@@ -1427,7 +1427,7 @@ Open a terminal window and perform the following steps:
 - Add /apps/install/bin to the system PATH variable:
     - `sudo sh -c 'echo "PATH=\$PATH:/apps/install/bin" >> /etc/profile.d/mpf.sh'`
     - `. /etc/profile.d/mpf.sh`
-- Create the MPF ldconfig file:
+- Create the OpenMPF ldconfig file:
     - `sudo touch /etc/ld.so.conf.d/mpf-x86_64.conf`
 - Add /apps/install/lib to the OpenMPF ldconfig file:
     - `sudo sh -c 'echo "/apps/install/lib" >> /etc/ld.so.conf.d/mpf-x86_64.conf'`
