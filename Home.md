@@ -13,7 +13,7 @@ Component API Documentation
 
 General Development
 
-* [Build Environment and Setup Guide](https://github.com/openmpf/openmpf/wiki/MPF-Build-Environment-Setup-Guide)
+* [Build Environment and Setup Guide](https://github.com/openmpf/openmpf/wiki/Build-Environment-Setup-Guide)
 
 Soon to Come
 
