@@ -11,6 +11,10 @@ Component API Documentation
 * [C++ Component API](https://github.com/openmpf/openmpf/wiki/CPP-Component-API)
 * [Component Registration and Packaging](https://github.com/openmpf/openmpf/wiki/Packaging-and-Registering-a-Component)
 
+REST API
+
+* [REST API](https://github.com/openmpf/openmpf/wiki/REST-API)
+
 General Development
 
 * [Build Environment and Setup Guide](https://github.com/openmpf/openmpf/wiki/Build-Environment-Setup-Guide)
@@ -18,6 +22,5 @@ General Development
 Soon to Come
 
 * Installation Guide
-* REST API
 * User Guide
 * Admin Manual
