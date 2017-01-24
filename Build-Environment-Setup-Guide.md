@@ -10,7 +10,7 @@ This guide provides comprehensive instructions for setting up a build environmen
 
 # Set Up the Minimal CentOS 7 VM
 
-The following instructions are for setting up a VM for building an OpenMPF deployment package. This VM is not necessarily a machine on which the OpenMPF will be deployed and run. Those machines may have other requirements. For more information refer to the (TODO: insert working link) [OpenMPF Installation Guide](insert-link-here).
+The following instructions are for setting up a VM for building an OpenMPF deployment package. This VM is not necessarily a machine on which the OpenMPF will be deployed and run. Those machines may have other requirements. For more information refer to the (TODO: insert working link) [Installation Guide](insert-link-here).
 
 - This guide assumes a starting point of CentOS 7 with a minimal installation.
 - At the time of writing this, the available minimal .iso file is CentOS-7-x86_64-Minimal-1511.iso. It should be downloaded from <https://www.centos.org/download/> prior to starting these steps.
@@ -836,11 +836,11 @@ INFO: Server startup in 39030 ms
 
 After startup, the workflow-manager will be available at <http://localhost:8080/workflow-manager>. Connect to this URL with FireFox. Chrome is also supported, but is not pre-installed on the VM.
 
-If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [OpenMPF User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [OpenMPF Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
+If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
 
 > **NOTE:** Through the use of port forwarding, the workflow-manager can also be accessed from your guest operating system. Please see the Virtual Box documentation <https://www.virtualbox.org/manual/ch06.html#natforward> for configuring port forwarding.
 
-The preferred method to start and stop services for OpenMPF is with the `mpf start` and `mpf stop` commands. For additional information on these commands, please see the (TODO: insert working link) [Command Line Tools](insert-link-here) section of the (TODO: insert working link) [OpenMPF Admin Manual](insert-link-here). These will start and stop ActiveMQ, MySQL, Redis, node-manager, and Tomcat, respectively. Alternatively, to perform these actions manually, the following commands can be used in a terminal window:
+The preferred method to start and stop services for OpenMPF is with the `mpf start` and `mpf stop` commands. For additional information on these commands, please see the (TODO: insert working link) [Command Line Tools](insert-link-here) section of the (TODO: insert working link) [Admin Manual](insert-link-here). These will start and stop ActiveMQ, MySQL, Redis, node-manager, and Tomcat, respectively. Alternatively, to perform these actions manually, the following commands can be used in a terminal window:
 
 **Starting**
 
@@ -876,7 +876,7 @@ sudo systemctl stop mysqld
 
 # Deploying the OpenMPF
 
-Please see the (TODO: insert working link) [OpenMPF Installation Guide](insert-link-here).
+Please see the (TODO: insert working link) [Installation Guide](insert-link-here).
 
 ---
 
@@ -884,7 +884,7 @@ Please see the (TODO: insert working link) [OpenMPF Installation Guide](insert-l
 
 # Known Issues
 
-The following are known issues that are related to setting up and running the OpenMPF on a build VM. For a more complete list of known issues, please see the (TODO: insert working link) [OpenMPF Release Notes](insert-link-here).
+The following are known issues that are related to setting up and running the OpenMPF on a build VM. For a more complete list of known issues, please see the (TODO: insert working link) [Release Notes](insert-link-here).
 
 **Test Exceptions**
 
@@ -1293,7 +1293,7 @@ This guide provides comprehensive instructions for setting up a build environmen
 
 # Set Up the Minimal CentOS 7 VM
 
-The following instructions are for setting up a VM for building an OpenMPF deployment package. This VM is not necessarily a machine on which the OpenMPF will be deployed and run. Those machines may have other requirements. For more information refer to the (TODO: insert working link) [OpenMPF Installation Guide](insert-link-here).
+The following instructions are for setting up a VM for building an OpenMPF deployment package. This VM is not necessarily a machine on which the OpenMPF will be deployed and run. Those machines may have other requirements. For more information refer to the (TODO: insert working link) [Installation Guide](insert-link-here).
 
 - This guide assumes a starting point of CentOS 7 with a minimal installation.
 - At the time of writing this, the available minimal .iso file is CentOS-7-x86_64-Minimal-1511.iso. It should be downloaded from <https://www.centos.org/download/> prior to starting these steps.
@@ -2119,11 +2119,11 @@ INFO: Server startup in 39030 ms
 
 After startup, the workflow-manager will be available at <http://localhost:8080/workflow-manager>. Connect to this URL with FireFox. Chrome is also supported, but is not pre-installed on the VM.
 
-If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [OpenMPF User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [OpenMPF Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
+If you want to test regular user capabilities, log in as 'mpf'. Please see the (TODO: insert working link) [User Guide](insert-link-here) for more information. Alternatively, if you want to test admin capabilities then log in as 'admin'. Please see the (TODO: insert working link) [Admin Manual](insert-link-here) for more information. When finished testing using the browser (or other external clients), go back to the terminal window used to launch Tomcat and enter the stop command `mpf stop`.
 
 > **NOTE:** Through the use of port forwarding, the workflow-manager can also be accessed from your guest operating system. Please see the Virtual Box documentation <https://www.virtualbox.org/manual/ch06.html#natforward> for configuring port forwarding.
 
-The preferred method to start and stop services for OpenMPF is with the `mpf start` and `mpf stop` commands. For additional information on these commands, please see the (TODO: insert working link) [Command Line Tools](insert-link-here) section of the (TODO: insert working link) [OpenMPF Admin Manual](insert-link-here). These will start and stop ActiveMQ, MySQL, Redis, node-manager, and Tomcat, respectively. Alternatively, to perform these actions manually, the following commands can be used in a terminal window:
+The preferred method to start and stop services for OpenMPF is with the `mpf start` and `mpf stop` commands. For additional information on these commands, please see the (TODO: insert working link) [Command Line Tools](insert-link-here) section of the (TODO: insert working link) [Admin Manual](insert-link-here). These will start and stop ActiveMQ, MySQL, Redis, node-manager, and Tomcat, respectively. Alternatively, to perform these actions manually, the following commands can be used in a terminal window:
 
 **Starting**
 
@@ -2159,7 +2159,7 @@ sudo systemctl stop mysqld
 
 # Deploying the OpenMPF
 
-Please see the (TODO: insert working link) [OpenMPF Installation Guide](insert-link-here).
+Please see the (TODO: insert working link) [Installation Guide](insert-link-here).
 
 ---
 
@@ -2167,7 +2167,7 @@ Please see the (TODO: insert working link) [OpenMPF Installation Guide](insert-l
 
 # Known Issues
 
-The following are known issues that are related to setting up and running the OpenMPF on a build VM. For a more complete list of known issues, please see the (TODO: insert working link) [OpenMPF Release Notes](insert-link-here).
+The following are known issues that are related to setting up and running the OpenMPF on a build VM. For a more complete list of known issues, please see the (TODO: insert working link) [Release Notes](insert-link-here).
 
 **Test Exceptions**
 
